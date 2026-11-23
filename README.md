@@ -20,6 +20,8 @@ To assemble the same output locally, build the portfolio, run `npm ci` and `npm 
 1. In the repository’s **Settings → Pages**, select **GitHub Actions** as the source, set the custom domain to `greisen.dev`, and confirm that DNS points to GitHub Pages. Enable **Enforce HTTPS** when available. [GitHub’s custom domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
 2. Once the workflow is on the default branch, open **Actions → Verify portfolio prototype → Run workflow**. Select the branch you want to release and check **Publish the verified site to GitHub Pages**. The `github-pages` environment must allow deployment from that branch. [GitHub’s workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
-Pushes to `portfolio-prototype` or `main` build and upload the combined site. Publishing runs when you select the publish option.
+Pushes to `portfolio-prototype` or `main` build and upload the combined site. To update the live site after a merge, run the workflow on `main` with the publish option enabled.
+
+The workflow reuses the compiled Pixel War frontend on portfolio-only updates. It installs, lints, and builds Pixel War when `CSCI3210/` or `VITE_BACKEND_URL` changes, or when GitHub has no matching cached build. Every publish still includes the coursework.
 
 Set the GitHub Actions repository variable `VITE_BACKEND_URL` to the Pixel War Render backend's HTTPS origin. If the Render service already exists, make sure its `FRONTEND_ORIGINS` includes `https://greisen.dev` so the MIDTERM frontend can connect.

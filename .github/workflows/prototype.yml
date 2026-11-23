@@ -22,15 +22,29 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            CSCI3210/MIDTERM/pixel-war/frontend/package-lock.json
+          cache-dependency-path: package-lock.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
       - run: npm ci
       - run: npm run build
+      - name: Identify the Pixel War build
+        id: pixel-war-key
+        shell: bash
+        env:
+          VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL }}
+        run: |
+          coursework=$(git rev-parse HEAD:CSCI3210)
+          backend=$(printf '%s' "$VITE_BACKEND_URL" | sha256sum | cut -d ' ' -f 1)
+          printf 'key=pixel-war-v1-%s-%s-%s\n' "$RUNNER_OS" "$coursework" "$backend" >> "$GITHUB_OUTPUT"
+      - name: Reuse the compiled Pixel War frontend
+        id: pixel-war-cache
+        uses: actions/cache@v5
+        with:
+          path: CSCI3210/MIDTERM/pixel-war/frontend/dist
+          key: ${{ steps.pixel-war-key.outputs.key }}
       - name: Build the MIDTERM frontend
+        if: steps.pixel-war-cache.outputs.cache-hit != 'true'
         working-directory: CSCI3210/MIDTERM/pixel-war/frontend
         env:
           VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL }}
