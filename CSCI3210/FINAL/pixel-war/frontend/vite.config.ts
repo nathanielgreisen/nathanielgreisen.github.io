@@ -12,7 +12,7 @@ export default defineConfig(({ command, mode }) => {
     }
   }
   return {
-    base: command === 'build' ? '/CSCI3210/MIDTERM/' : '/',
+    base: command === 'build' ? '/CSCI3210/FINAL/' : '/',
     plugins: [react()],
     server: {
       host: '127.0.0.1',
