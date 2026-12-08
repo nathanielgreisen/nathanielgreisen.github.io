@@ -33,7 +33,7 @@ export default function Board() {
 
   useEffect(() => {
     let active = true;
-    api.canvas(session?.token ?? null).then(value => {
+    api.canvas().then(value => {
       if (active) { setInfo(value); setTitle(value.title); }
     }).catch((error: unknown) => {
       if (!active) return;
@@ -51,7 +51,7 @@ export default function Board() {
     }
     inFlight.current = true; setBusy(true); setMessage('Saving…');
     try {
-      const result = await api.place(session.token, { x: px, y: py, color });
+      const result = await api.place({ x: px, y: py, color });
       accept(result.event);
       setDeadline(result.retry_after > 0 ? Date.now() + result.retry_after * 1000 : 0);
       setClock(Date.now());
@@ -89,7 +89,7 @@ export default function Board() {
     event.preventDefault();
     if (!session) return;
     setBusy(true);
-    try { setInfo(await api.rename(session.token, title)); setMessage('Canvas renamed.'); }
+    try { setInfo(await api.rename(title)); setMessage('Canvas renamed.'); }
     catch (error: unknown) {
       setMessage(errorMessage(error));
       if (error instanceof ApiError && error.status === 401) clear();
@@ -99,7 +99,6 @@ export default function Board() {
   return <section aria-label="Pixel board">
     <h2>{info?.title ?? 'Pixel War'}</h2>
     <p role="status">Connection: {status}</p>
-    {!ready && <p>The free server may need about a minute to wake up after inactivity.</p>}
     <div className="controls">
       <button onClick={resync}>Reload canvas</button>
       <button onClick={exportPng} disabled={!ready}>Download PNG</button>

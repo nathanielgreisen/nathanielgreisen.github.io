@@ -15,7 +15,7 @@ This is the list of 15 features that I added:
 8. Users can download a .png of the current canvas
 9. Visitors can view the shared canvas without creating an account
 10. There is a grid on the canvas, where users can see the lines between each pixel
-11. The system uses Render, which allows the backend to be hosted in the cloud and thus users can use the website on GitHub pages
+11. The system uses Supabase for accounts, saved pixels, and live updates, while users access the website through GitHub Pages
 12. Users see a countdown showing when they can place their next pixel
 13. There is a leaderboard for users to see who has placed the most pixels
 14. Users can see how many empty pixels are remaining

@@ -3,7 +3,7 @@ import type { Session } from './types';
 
 export interface AuthState {
   session: Session | null;
-  authenticate: (mode: 'login' | 'register', username: string, password: string) => Promise<void>;
+  authenticate: (mode: 'login' | 'register', email: string, password: string, username: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   clear: () => void;
 }

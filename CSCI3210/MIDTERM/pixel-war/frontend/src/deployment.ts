@@ -1,14 +1,5 @@
-// Public address only. VITE_ values are included in the downloadable JavaScript.
-const backendOrigin = (import.meta.env.VITE_BACKEND_URL ?? '').trim().replace(/\/+$/, '');
-
-export const backendConfigured = import.meta.env.DEV || backendOrigin !== '';
-
-export function apiUrl(path: string): string {
-  return `${backendOrigin}/api/${path}`;
-}
-
-export function socketUrl(): string {
-  const url = new URL('/ws/canvas/1/', backendOrigin || window.location.origin);
-  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-  return url.toString();
-}
+// This project URL and publishable key are public browser configuration.
+// Authorization is enforced by Supabase Auth, RLS, and database functions.
+export const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://yyuevlfjpujbfmxvwjcz.supabase.co';
+export const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_N3jjEgfLEM6xVRlapUK9QQ_kCJAtsA7';
+export const backendConfigured = Boolean(supabaseUrl && supabasePublishableKey);

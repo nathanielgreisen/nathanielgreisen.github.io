@@ -1,12 +1,11 @@
-import {
-  readCanvas, readHistory, readLeaderboard, readPlacement, readSession, readSnapshot,
-} from './types';
-import type { Pixel } from './types';
-import { apiUrl } from './deployment';
+import { supabase } from './supabase';
+import { readCanvas, readHistory, readLeaderboard, readPlacement, readSession, readSnapshot } from './types';
+import type { Pixel, Session } from './types';
 
 export class ApiError extends Error {
   status: number;
   retryAfter: number;
+
   constructor(status: number, message: string, retryAfter = 0) {
     super(message);
     this.name = 'ApiError';
@@ -15,69 +14,57 @@ export class ApiError extends Error {
   }
 }
 
-function describe(value: unknown): string {
-  if (typeof value === 'string') return value;
-  if (Array.isArray(value)) return value.map((v: unknown) => describe(v)).join(' ');
-  if (typeof value === 'object' && value !== null) {
-    return Object.entries(value).map(([key, v]) => `${key}: ${describe(v)}`).join(' ');
-  }
-  return '';
-}
-
-async function request(path: string, token: string | null = null,
-  method = 'GET', body?: unknown): Promise<unknown> {
-  const headers: Record<string, string> = {};
-  if (token) headers.Authorization = `Token ${token}`;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  let response: Response;
-  try {
-    response = await fetch(apiUrl(path), {
-      method, headers, body: body === undefined ? undefined : JSON.stringify(body),
-      credentials: 'omit',
-      signal: AbortSignal.timeout(90000),
-    });
-  } catch {
-    throw new Error('The server could not be reached. It may be waking up; please retry shortly.');
-  }
-  if (response.status === 204) return null;
-  let data: unknown;
-  try { data = await response.json(); }
-  catch {
-    if (!response.ok) throw new ApiError(response.status, 'Server returned an unreadable error.');
-    throw new Error('Server returned invalid JSON.');
-  }
-  if (!response.ok) {
-    throw new ApiError(response.status, describe(data) || 'Request failed.',
-      Number(response.headers.get('Retry-After') ?? 0));
+async function rpc(name: string, args: Record<string, unknown> = {}): Promise<unknown> {
+  const { data, error } = await supabase.rpc(name, args);
+  if (error) {
+    const status = error.code.startsWith('PT') ? Number(error.code.slice(2)) :
+      error.code === '42501' ? 403 : error.code === '22P02' ? 400 : 503;
+    throw new ApiError(status, error.message, Number(error.details) || 0);
   }
   return data;
 }
 
+async function currentSession(): Promise<Session | null> {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  if (!data.session) return null;
+  const identity = await rpc('pixel_war_identity');
+  if (!identity || typeof identity !== 'object') throw new Error('Account profile is unavailable.');
+  return readSession({ ...identity, token: data.session.access_token });
+}
+
 export const api = {
-  register: async (username: string, password: string) =>
-    readSession(await request('auth/register/', null, 'POST', { username, password })),
-  login: async (username: string, password: string) =>
-    readSession(await request('auth/login/', null, 'POST', { username, password })),
-  logout: async (token: string) => { await request('auth/logout/', token, 'POST'); },
-  canvas: async (token: string | null = null) =>
-    readCanvas(await request('canvases/1/', token)),
-  snapshot: async () => readSnapshot(await request('canvases/1/snapshot/')),
-  place: async (token: string, pixel: Pixel) =>
-    readPlacement(await request('canvases/1/pixels/', token, 'POST', pixel)),
-  leaderboard: async () => readLeaderboard(await request('canvases/1/leaderboard/')),
-  history: async () => readHistory(await request('canvases/1/history/')),
-  rename: async (token: string, title: string) =>
-    readCanvas(await request('canvases/1/rename/', token, 'PATCH', { title })),
+  currentSession,
+  register: async (username: string, email: string, password: string) => {
+    const { data, error } = await supabase.auth.signUp({
+      email, password,
+      options: { data: { username }, emailRedirectTo: `${location.origin}${import.meta.env.BASE_URL}` },
+    });
+    if (error) throw new Error(error.code === 'unexpected_failure'
+      ? 'Account creation failed. That username may already be in use.' : error.message);
+    return data.session ? currentSession() : null;
+  },
+  login: async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw new ApiError(401, error.message);
+    const session = await currentSession();
+    if (!session) throw new ApiError(401, 'Please sign in again.');
+    return session;
+  },
+  logout: async () => {
+    const { error } = await supabase.auth.signOut({ scope: 'global' });
+    if (error) throw error;
+  },
+  canvas: async () => readCanvas(await rpc('pixel_war_canvas')),
+  snapshot: async () => readSnapshot(await rpc('pixel_war_snapshot')),
+  place: async (pixel: Pixel) => readPlacement(await rpc('pixel_war_place', {
+    p_x: pixel.x, p_y: pixel.y, p_color: pixel.color,
+  })),
+  leaderboard: async () => readLeaderboard(await rpc('pixel_war_leaderboard')),
+  history: async () => readHistory(await rpc('pixel_war_history')),
+  rename: async (title: string) => readCanvas(await rpc('pixel_war_rename', { p_title: title })),
 };
 
 export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    const labels: Record<number, string> = {
-      400: 'Check your input', 401: 'Sign in again', 403: 'Permission denied',
-      404: 'Canvas not found', 429: 'Wait for your cooldown',
-      500: 'Server error', 503: 'Service temporarily unavailable',
-    };
-    return `${labels[error.status] ?? 'Request failed'}: ${error.message}`;
-  }
-  return error instanceof Error ? error.message : 'An unexpected error occurred.';
+  return error instanceof Error ? error.message : 'An unexpected error occurred. Please retry.';
 }

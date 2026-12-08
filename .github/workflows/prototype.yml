@@ -32,11 +32,12 @@ jobs:
         id: pixel-war-key
         shell: bash
         env:
-          VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           coursework=$(git rev-parse HEAD:CSCI3210)
-          backend=$(printf '%s' "$VITE_BACKEND_URL" | sha256sum | cut -d ' ' -f 1)
-          printf 'key=pixel-war-v1-%s-%s-%s\n' "$RUNNER_OS" "$coursework" "$backend" >> "$GITHUB_OUTPUT"
+          backend=$(printf '%s|%s' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" | sha256sum | cut -d ' ' -f 1)
+          printf 'key=pixel-war-supabase-v1-%s-%s-%s\n' "$RUNNER_OS" "$coursework" "$backend" >> "$GITHUB_OUTPUT"
       - name: Reuse the compiled Pixel War frontend
         id: pixel-war-cache
         uses: actions/cache@v5
@@ -47,11 +48,9 @@ jobs:
         if: steps.pixel-war-cache.outputs.cache-hit != 'true'
         working-directory: CSCI3210/MIDTERM/pixel-war/frontend
         env:
-          VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          if [ -z "$VITE_BACKEND_URL" ]; then
-            echo "::warning::Set VITE_BACKEND_URL to connect the published MIDTERM page to its Render backend."
-          fi
           npm ci
           npm run lint
           npm run build

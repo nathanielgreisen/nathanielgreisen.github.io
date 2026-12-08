@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from './api';
 import { readEvent } from './types';
 import type { Pixel, PixelEvent, Snapshot } from './types';
-import { socketUrl } from './deployment';
+import { supabase } from './supabase';
 
 export function useCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -19,9 +19,7 @@ export function useCanvas() {
     let pending: PixelEvent[] = [];
     let syncing = false;
     let syncAgain = false;
-    let socket: WebSocket | null = null;
-    let attempts = 0;
-    let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+    let connected = false;
     let gapTimer: ReturnType<typeof setTimeout> | undefined;
 
     function paintPixel(context: CanvasRenderingContext2D, pixel: Pixel, width: number) {
@@ -75,7 +73,7 @@ export function useCanvas() {
           drawEvent(event);
         }
         setReady(true);
-        setStatus(socket?.readyState === WebSocket.OPEN ? 'Live' : 'Polling; reconnecting socket…');
+        setStatus(connected ? 'Live' : 'Polling; reconnecting…');
       } catch (error: unknown) {
         if (!disposed) { setStatus(errorMessage(error)); setReady(false); }
       } finally {
@@ -99,40 +97,31 @@ export function useCanvas() {
       drawEvent(event);
     }
 
-    function connect() {
-      if (disposed) return;
-      const connection = new WebSocket(socketUrl());
-      socket = connection;
-      connection.onopen = () => { attempts = 0; void sync(); };
-      connection.onmessage = message => {
-        try {
-          const value: unknown = JSON.parse(String(message.data));
-          accept(readEvent(value));
-        } catch (error: unknown) {
-          setStatus(errorMessage(error)); void sync();
-        }
-      };
-      connection.onerror = () => connection.close();
-      connection.onclose = () => {
-        if (disposed) return;
-        setStatus('Socket offline; reconnecting…');
-        const delay = Math.min(10000, 500 * 2 ** attempts++);
-        reconnectTimer = setTimeout(connect, delay);
-      };
-    }
-
     acceptRef.current = accept;
     syncRef.current = () => { void sync(); };
-    connect();
+    const channel = supabase.channel(`pixel-war-board-${crypto.randomUUID()}`)
+      .on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'pixel_war_placements', filter: 'canvas_id=eq.1',
+      }, payload => {
+        if (disposed) return;
+        try { accept(readEvent({ ...payload.new, type: 'pixel' })); }
+        catch (error: unknown) { setStatus(errorMessage(error)); void sync(); }
+      })
+      .subscribe(state => {
+        if (disposed) return;
+        connected = state === 'SUBSCRIBED';
+        if (connected) void sync();
+        else setStatus('Reconnecting…');
+      });
     void sync();
     const interval = setInterval(() => void sync(), 15000);
     const onVisible = () => { if (document.visibilityState === 'visible') void sync(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       disposed = true;
-      clearTimeout(reconnectTimer); clearTimeout(gapTimer); clearInterval(interval);
+      clearTimeout(gapTimer); clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisible);
-      if (socket) { socket.onclose = null; socket.close(); }
+      void supabase.removeChannel(channel);
       acceptRef.current = () => {}; syncRef.current = () => {};
     };
   }, []);

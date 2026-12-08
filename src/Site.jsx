@@ -59,6 +59,7 @@ function Home() {
       <section className="projects page-width" id="projects" aria-labelledby="projects-heading">
         <h2 id="projects-heading">Projects</h2>
         <p>{projectsMessage}</p>
+        <p><a href="/CSCI3210/MIDTERM/">MIDTERM — Pixel War</a></p>
       </section>
     </main>
   );
@@ -81,6 +82,7 @@ export function Site({ page, mount }) {
       {home ? <Home /> : (
         <main className="page-width">
           <Intro title={placeholder.title}>{placeholder.message}</Intro>
+          {page === "projects" && <p><a href="/CSCI3210/MIDTERM/">MIDTERM — Pixel War</a></p>}
         </main>
       )}
       <Footer />

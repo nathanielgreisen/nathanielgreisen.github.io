@@ -4,12 +4,11 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_');
-  const backend = env.VITE_BACKEND_URL?.trim();
-  if (command === 'build' && backend) {
+  const backend = env.VITE_SUPABASE_URL?.trim();
+  if (backend) {
     const url = new URL(backend);
-    if (url.protocol !== 'https:' || url.pathname !== '/' || url.search || url.hash ||
-        url.username || url.password) {
-      throw new Error('VITE_BACKEND_URL must be an HTTPS origin, such as https://your-app.onrender.com');
+    if (url.protocol !== 'https:' && url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') {
+      throw new Error('VITE_SUPABASE_URL must use HTTPS.');
     }
   }
   return {
@@ -19,10 +18,6 @@ export default defineConfig(({ command, mode }) => {
       host: '127.0.0.1',
       port: 5173,
       strictPort: true,
-      proxy: {
-        '/api': { target: 'http://127.0.0.1:8000' },
-        '/ws': { target: 'ws://127.0.0.1:8000', ws: true },
-      },
     },
   };
 });

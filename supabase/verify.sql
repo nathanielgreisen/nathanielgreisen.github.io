@@ -1,0 +1,88 @@
+-- Run in Supabase SQL Editor after applying the migration.
+-- All test accounts, placements, and role changes roll back at the end.
+begin;
+
+insert into auth.users (id, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-000000000901', '{"username":"_migration_check_regular","is_admin":true}'),
+  ('00000000-0000-4000-8000-000000000902', '{"username":"_migration_check_admin"}');
+
+do $$ begin
+  assert not (select is_admin from pixel_war_private.members
+    where id = '00000000-0000-4000-8000-000000000901'), 'Signup metadata granted admin';
+end $$;
+
+update pixel_war_private.members set is_admin = true
+where id = '00000000-0000-4000-8000-000000000902';
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000901', true);
+set local role authenticated;
+
+do $$
+declare result jsonb;
+begin
+  result := public.pixel_war_place(0, 0, '#FF4500');
+  assert (result->>'retry_after')::integer > 0, 'Regular cooldown missing';
+  begin
+    perform public.pixel_war_place(1, 0, '#000000');
+    raise exception 'Cooldown was bypassed';
+  exception when sqlstate 'PT429' then null; end;
+  begin
+    perform public.pixel_war_place(1001, 0, '#000000');
+    raise exception 'Invalid coordinate was accepted';
+  exception when sqlstate 'PT400' then null; end;
+  begin
+    perform public.pixel_war_place(0, 0, '#123456');
+    raise exception 'Invalid palette color was accepted';
+  exception when sqlstate 'PT400' then null; end;
+  begin
+    perform public.pixel_war_rename('Unauthorized');
+    raise exception 'Regular user renamed the board';
+  exception when sqlstate 'PT403' then null; end;
+  begin
+    update public.pixel_war_canvases set cooldown_seconds = 1 where id = 1;
+    raise exception 'Direct table write was allowed';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform 1 from pixel_war_private.members;
+    raise exception 'Private members were readable';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000902', true);
+do $$
+declare first_result jsonb; second_result jsonb;
+begin
+  first_result := public.pixel_war_place(0, 0, '#FFFFFF');
+  second_result := public.pixel_war_place(1, 0, '#000000');
+  assert (first_result->>'retry_after')::integer = 0, 'Admin cooldown was nonzero';
+  assert (second_result->>'retry_after')::integer = 0, 'Admin could not place again';
+  assert (second_result->'event'->>'version')::bigint =
+    (first_result->'event'->>'version')::bigint + 1, 'Version did not advance';
+  assert public.pixel_war_rename('Migration check')->>'title' = 'Migration check', 'Admin rename failed';
+  assert jsonb_array_length(public.pixel_war_history()) <= 50, 'History limit exceeded';
+  assert jsonb_array_length(public.pixel_war_leaderboard()) <= 10, 'Leaderboard limit exceeded';
+end $$;
+
+reset role;
+do $$ begin
+  assert (select count(*) from public.pixel_war_placements where user_id in
+    ('00000000-0000-4000-8000-000000000901', '00000000-0000-4000-8000-000000000902')) = 3,
+    'Audit entries missing';
+  assert exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime'
+    and schemaname = 'public' and tablename = 'pixel_war_placements'), 'Realtime is not enabled';
+end $$;
+
+select set_config('request.jwt.claim.sub', '', true);
+set local role anon;
+do $$ begin
+  perform public.pixel_war_canvas();
+  perform public.pixel_war_snapshot();
+  perform public.pixel_war_history();
+  perform public.pixel_war_leaderboard();
+  begin
+    perform public.pixel_war_place(0, 0, '#000000');
+    raise exception 'Anonymous placement was allowed';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+rollback;
+select 'PASS: permissions, validation, cooldowns, admin bypass, audit, and Realtime; test data rolled back.' as result;

@@ -6,6 +6,7 @@ import { errorMessage } from '../api';
 export default function AuthPanel() {
   const { session, authenticate, signOut } = useAuth();
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [busy, setBusy] = useState(false);
@@ -13,7 +14,11 @@ export default function AuthPanel() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setMessage('');
-    try { await authenticate(mode, username, password); setPassword(''); }
+    try {
+      const signedIn = await authenticate(mode, email, password, username);
+      setPassword('');
+      setMessage(signedIn ? '' : 'Check your email to confirm your account, then sign in.');
+    }
     catch (error: unknown) { setMessage(errorMessage(error)); }
     finally { setBusy(false); }
   }
@@ -27,9 +32,12 @@ export default function AuthPanel() {
     {session ? <p>Signed in as {session.username}.{' '}
       <button disabled={busy} onClick={() => void logout()}>Sign out</button></p> :
       <form onSubmit={event => void submit(event)}>
-        <label>Username <input required maxLength={150} autoComplete="username"
-          value={username} onChange={e => setUsername(e.target.value)} /></label>
-        <label>Password <input type="password" required value={password}
+        <label>Email <input type="email" required autoComplete="email" value={email}
+          onChange={e => setEmail(e.target.value)} /></label>
+        {mode === 'register' && <label>Username <input required maxLength={150}
+          autoComplete="username" pattern="[a-zA-Z0-9_.@+\-]+" value={username}
+          onChange={e => setUsername(e.target.value)} /></label>}
+        <label>Password <input type="password" required minLength={mode === 'register' ? 8 : undefined} value={password}
           autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
           onChange={e => setPassword(e.target.value)} /></label>
         <label>Action <select value={mode} onChange={e =>
