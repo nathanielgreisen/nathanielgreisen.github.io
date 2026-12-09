@@ -1,4 +1,5 @@
 import { QuestionScripture } from './QuestionScripture';
+import { useReviewViews } from './study-activity';
 import { choiceLetters, choiceOrder, relabelExplanation } from './quiz-order';
 
 function QuestionFigure({ figure, lazy = false }) {
@@ -35,14 +36,15 @@ export function AnswerContent({ answer, code, lazy }) {
   return <span><QuizText text={answer} /></span>;
 }
 
-export function AnswerReview({ course, questions, answers, guesses, orders }) {
+export function AnswerReview({ course, mode, questions, answers, guesses, orders, statistics }) {
+  const list = useReviewViews(statistics, course, mode);
   return (
-    <ol className="review">
+    <ol className="review" ref={list}>
       {questions.map(item => {
         const answer = answers[item.id];
         const order = choiceOrder(item, orders?.[item.id]);
         return (
-          <li key={item.id}>
+          <li key={item.id} data-question={item.id}>
             <h3><QuizText text={item.prompt} /></h3>
             <QuestionContext course={course} question={item} lazy />
             <div className="review-answer">

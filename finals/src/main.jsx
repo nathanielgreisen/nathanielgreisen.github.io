@@ -88,7 +88,7 @@ function App() {
   if (!session) return <Access sessionError={sessionError} />;
   return (
     <Suspense fallback={<main className="shell"><p role="status">Loading courses…</p></main>}>
-      <Study key={session.user.id} signOut={() => supabase.auth.signOut({ scope: 'local' })} />
+      <Study key={session.user.id} session={session} signOut={() => supabase.auth.signOut({ scope: 'local' })} />
     </Suspense>
   );
 }

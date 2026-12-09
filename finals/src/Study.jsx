@@ -9,10 +9,14 @@ import {
   scheduleAnswer,
 } from './study';
 import { answeredCount, courses } from './courses';
+import { createStatistics } from './statistics';
+import { usePageOpening, useStudyTime } from './study-activity';
+import { StatisticsPage } from './StatisticsPage';
 
 function currentRoute() {
   const [path, query] = location.hash.slice(1).split('?');
   const [slug, mode] = path.split('/');
+  if (slug === 'statistics') return { mode: 'statistics' };
   const course = courses.find(course => slug === course.slug);
   if (mode === 'mock' && course?.mockSize) return { course, mode, recall: false };
   return { course, mode: ['retry', 'due'].includes(mode) ? mode : 'practice', recall: new URLSearchParams(query).has('recall') };
@@ -22,7 +26,9 @@ function quizLink(course, mode = 'practice', recall = false) {
   return `#${course.slug}${mode === 'practice' ? '' : `/${mode}`}${recall ? '?recall' : ''}`;
 }
 
-function Courses({ progress, now, signOut, signingOut, error }) {
+function Courses({ progress, now, signOut, signingOut, error, statistics }) {
+  usePageOpening(statistics, undefined, 'courses');
+
   return (
     <main className="shell shell--courses">
       <div className="courses">
@@ -50,6 +56,7 @@ function Courses({ progress, now, signOut, signingOut, error }) {
         </nav>
         {error && <p className="message" role="alert">{error}</p>}
       </div>
+      <a href="#statistics" className="text-button statistics-link">Statistics</a>
       <button className="text-button sign-out" onClick={signOut} disabled={signingOut}>Sign out</button>
     </main>
   );
@@ -62,7 +69,7 @@ function practiceRound(course, record) {
     : createRound(course, course.questions);
 }
 
-function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict }) {
+function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict, statistics }) {
   const practice = mode === 'practice';
   const retry = mode === 'retry';
   const due = mode === 'due';
@@ -114,6 +121,8 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
   const modeTitle = { retry: 'Retry missed & guessed', due: 'Review due' };
   const resultTitle = { practice: 'Quiz complete', retry: 'Retry complete', due: 'Review complete' };
 
+  usePageOpening(statistics, course, mode);
+  useStudyTime(statistics, course, mode, question?.id);
   useEffect(() => { heading.current?.focus(); }, [index]);
   useEffect(() => { if (revealed) firstChoice.current?.focus(); }, [revealed]);
   useEffect(() => { if (showingFeedback) nextButton.current?.focus(); }, [showingFeedback]);
@@ -146,9 +155,15 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
     const nextGuesses = guessed ? { ...guesses, [question.id]: true } : guesses;
     const updated = { answers: nextAnswers, choice_order: orders, question_order: attempt.question_order };
     const schedule = scheduleAnswer(record, question, !guessed && choice === question.correct, Date.now(), mode);
-    await save(practice
+    const saved = await save(practice
       ? { ...updated, study: { ...study, schedule, guesses: nextGuesses } }
       : { study: { ...study, schedule, [mode]: { ...updated, guesses: nextGuesses } } });
+    if (!saved) return;
+    statistics.record(course, mode, {
+      answered: 1, correct: Number(choice === question.correct), guessed: Number(guessed), reviewed: Number(!practice),
+    }, question.id);
+    if (count === 0) statistics.record(course, mode, { started: 1 });
+    if (count + 1 === questions.length) statistics.record(course, mode, { completed: 1 });
   }
 
   async function restart() {
@@ -158,6 +173,7 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
       ? { ...next, study: { ...study, schedule: retainSchedule(course, record), guesses: {}, retry: null } }
       : { study: { ...study, [mode]: next } };
     if (await save(payload)) {
+      if (practice) statistics.record(course, mode, { resets: 1 });
       setConfirmReset(false);
       setReviewing(false);
       setChoice(null);
@@ -246,7 +262,8 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
                 {due && dueTargets.length > 0 && <button className="primary" onClick={restart}
                   disabled={saving || conflict}>{saving ? 'Saving…' : `Review due (${dueTargets.length})`}</button>}
               </div>
-              {reviewing && <AnswerReview course={course} questions={questions} answers={answers} guesses={guesses} orders={orders} />}
+              {reviewing && <AnswerReview course={course} mode={mode} questions={questions}
+                answers={answers} guesses={guesses} orders={orders} statistics={statistics} />}
             </>
           ) : (
             <>
@@ -283,7 +300,10 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
               )}
               <div className="quiz-actions">
                 {!showChoices ? (
-                  <button className="primary" onClick={() => setRevealed(true)}>Show choices</button>
+                  <button className="primary" onClick={() => {
+                    statistics.record(course, mode, { recalls: 1 }, question.id);
+                    setRevealed(true);
+                  }}>Show choices</button>
                 ) : submitted === undefined ? (
                   <>
                     <button className="primary" disabled={choice === null || saving || conflict}
@@ -310,7 +330,10 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
   );
 }
 
-export default function Study({ signOut }) {
+export default function Study({ session, signOut }) {
+  const [statistics] = useState(() => createStatistics(session.user.id));
+  useEffect(() => { statistics.setAccessToken(session.access_token); }, [statistics, session.access_token]);
+  useEffect(() => statistics.activate(), [statistics]);
   const [{ course, mode, recall }, setRoute] = useState(currentRoute);
   const [progress, setProgress] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -364,6 +387,7 @@ export default function Study({ signOut }) {
   async function leave() {
     setSigningOut(true);
     setSignOutError('');
+    void statistics.sync();
     const { error } = await signOut();
     if (error) {
       setSignOutError('Couldn’t sign out. Try again.');
@@ -385,7 +409,9 @@ export default function Study({ signOut }) {
       </main>
     );
   }
-  if (!course) return <Courses progress={progress} now={now} signOut={leave} signingOut={signingOut} error={signOutError} />;
+  if (mode === 'statistics') return <StatisticsPage statistics={statistics} progress={progress} now={now} />;
+  if (!course) return <Courses progress={progress} now={now} signOut={leave} signingOut={signingOut}
+    error={signOutError} statistics={statistics} />;
 
   function toggleRecall(enabled) {
     history.replaceState(null, '', quizLink(course, mode, enabled));
@@ -400,8 +426,8 @@ export default function Study({ signOut }) {
 
   if (mode === 'mock') {
     return <MockFinal key={key} course={course} record={progress[key]} leaveGuard={leaveGuard}
-      practiceHref={quizLink(course)} onSave={acceptSaved} />;
+      practiceHref={quizLink(course)} onSave={acceptSaved} statistics={statistics} />;
   }
   return <Quiz key={`${key}:${mode}`} course={course} mode={mode} recall={recall} onRecall={toggleRecall} record={progress[key]} now={now} onConflict={reload}
-    onSave={acceptSaved} />;
+    onSave={acceptSaved} statistics={statistics} />;
 }

@@ -28,3 +28,26 @@ export async function saveProgress(course, previous, attempt) {
   if (error && error.code !== '23505') throw error;
   return data;
 }
+
+export async function recordStatistics(accessToken, batch, metrics, keepalive) {
+  const response = await fetch(`${url}/rest/v1/rpc/record_finals_statistics`, {
+    method: 'POST',
+    headers: { apikey: key, Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ batch, metrics }),
+    keepalive,
+  });
+  if (!response.ok) throw new Error('Could not sync statistics.');
+}
+
+export async function loadStatistics() {
+  const pageSize = 800;
+  const rows = [];
+  for (let start = 0; ; start += pageSize) {
+    const { data, error } = await supabase.from('finals_statistics')
+      .select('course,bank_version,mode,question_id,opens,seen,elapsed_ms,answered,correct,guessed,reviewed,started,completed,best,recalls,resets')
+      .order('course').order('bank_version').order('mode').order('question_id').range(start, start + pageSize - 1);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < pageSize) return rows;
+  }
+}

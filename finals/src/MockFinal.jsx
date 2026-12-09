@@ -3,19 +3,23 @@ import { loadProgress, progressKey, saveProgress } from './backend';
 import { AnswerContent, AnswerReview, QuestionContext, QuizText } from './Question';
 import { choiceLetters, choiceOrder } from './quiz-order';
 import { ResetPrompt } from './ResetPrompt';
+import { usePageOpening, useStudyTime } from './study-activity';
 import { completedMock, mockRound, roundQuestions, scheduleMockMisses } from './study';
 
 const leaveMessage = 'Leave this mock final and discard all answers from this attempt?';
 const emptyGuesses = {};
 
-export function MockFinal({ course, record, leaveGuard, practiceHref, onSave }) {
+export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, statistics }) {
   const [draft, setDraft] = useState(null);
   const [reviewing, setReviewing] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [justFinished, setJustFinished] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const busy = useRef(false);
   const result = completedMock(course, record);
+  usePageOpening(statistics, course, 'mock');
+  useStudyTime(statistics, course, 'mock', '', !draft);
 
   async function persist(updateStudy) {
     if (busy.current) return false;
@@ -48,7 +52,9 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave }) 
     setError('');
     setReviewing(false);
     setConfirmReset(false);
+    setJustFinished(false);
     setDraft(mockRound(course, record));
+    statistics.record(course, 'mock', { started: 1 });
   }
 
   async function finish(answers) {
@@ -60,13 +66,22 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave }) 
       mock: { ...draft, answers },
     }));
     if (saved) {
+      let score = 0;
+      for (const question of questions) {
+        const correct = Number(answers[question.id] === question.correct);
+        score += correct;
+        statistics.record(course, 'mock', { answered: 1, correct }, question.id);
+      }
+      statistics.record(course, 'mock', { completed: 1, best: score });
       leaveGuard.current = null;
+      setJustFinished(true);
       setDraft(null);
     }
   }
 
   async function reset() {
     if (draft) {
+      statistics.record(course, 'mock', { resets: 1 });
       leaveGuard.current = null;
       setConfirmReset(false);
       setError('');
@@ -74,6 +89,7 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave }) 
       return;
     }
     if (await persist(previous => ({ ...previous?.study, mock: null }))) {
+      statistics.record(course, 'mock', { resets: 1 });
       setReviewing(false);
       setConfirmReset(false);
       setDraft(null);
@@ -111,13 +127,13 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave }) 
         )}
         <div className="panel quiz-panel">
           {draft ? (
-            <MockAttempt course={course} draft={draft} saving={saving} leaveGuard={leaveGuard} onFinish={finish}
+            <MockAttempt course={course} draft={draft} saving={saving} leaveGuard={leaveGuard} onFinish={finish} statistics={statistics}
               onRestore={() => { if (!busy.current) setDraft(null); }} />
           ) : (
             <>
               <header className="quiz-course"><h1>{course.title}</h1></header>
               <div className="mock-overview">
-                <h2>{result ? 'Mock final complete' : 'Mock final'}</h2>
+                <h2>{result ? justFinished ? 'Mock final complete' : 'Latest mock result' : 'Mock final'}</h2>
                 <p className="score">{result ? `${score} / ${course.mockSize} correct` : `${course.mockSize} questions`}</p>
                 <p className="mock-note">Finish in one sitting to get your score. Leaving or reloading discards your current attempt.</p>
                 <div className="quiz-actions">
@@ -140,8 +156,8 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave }) 
                 </div>
               </div>
               {result && reviewing && (
-                <AnswerReview course={course} questions={pastQuestions} answers={result.answers}
-                  guesses={emptyGuesses} orders={result.choice_order} />
+                <AnswerReview course={course} mode="mock" questions={pastQuestions} answers={result.answers}
+                  guesses={emptyGuesses} orders={result.choice_order} statistics={statistics} />
               )}
             </>
           )}
@@ -152,7 +168,7 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave }) 
   );
 }
 
-function MockAttempt({ course, draft, saving, leaveGuard, onFinish, onRestore }) {
+function MockAttempt({ course, draft, saving, leaveGuard, onFinish, onRestore, statistics }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const question = roundQuestions(course, draft.question_order)[index];
@@ -162,6 +178,7 @@ function MockAttempt({ course, draft, saving, leaveGuard, onFinish, onRestore })
   const restore = useRef(onRestore);
   restore.current = onRestore;
 
+  useStudyTime(statistics, course, 'mock', question.id);
   useEffect(() => { heading.current?.focus(); }, [index]);
   useEffect(() => {
     const confirmLeave = () => window.confirm(leaveMessage);
