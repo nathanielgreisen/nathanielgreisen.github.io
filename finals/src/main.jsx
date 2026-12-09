@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { EdgeGrid } from './EdgeGrid';
+import { QuestionScripture } from './QuestionScripture';
 import { loadProgress, progressKey, saveProgress, supabase } from './backend';
 import { choiceLetters, choiceOrder, orderedQuestions, relabelExplanation, shuffleChoices, shuffleQuestions } from './quiz-order';
 import { answeredCount, courses } from './courses';
@@ -112,18 +113,6 @@ function QuizText({ text }) {
   });
 }
 
-function QuestionPassage({ passage, attribution }) {
-  return (
-    <figure className="quiz-passage">
-      <blockquote cite={passage.source_url}>{passage.text}</blockquote>
-      <figcaption>
-        <a href={passage.source_url} target="_blank" rel="noreferrer">{passage.reference} ({passage.translation})</a>
-        {attribution && <small>{attribution}</small>}
-      </figcaption>
-    </figure>
-  );
-}
-
 function AnswerContent({ answer, code }) {
   if (typeof answer !== 'string') return <QuestionFigure figure={answer} />;
   if (code) return <code className="answer-code">{answer}</code>;
@@ -232,7 +221,7 @@ function Quiz({ course, record, onSave, onConflict }) {
                     return (
                       <li key={item.id}>
                         <h3><QuizText text={item.prompt} /></h3>
-                        {item.passage && <QuestionPassage passage={item.passage} attribution={course.scriptureAttribution} />}
+                        {course.scriptureAttribution && <QuestionScripture question={item} attribution={course.scriptureAttribution} />}
                         <div className="review-answer">
                           <p>Your answer</p>
                           <AnswerContent answer={item.choices[userAnswer]} code={item.codeChoices} />
@@ -260,7 +249,7 @@ function Quiz({ course, record, onSave, onConflict }) {
               )}
               <p className="step">Question {index + 1} of {questions.length}{question.topic && ` · ${question.topic}`}</p>
               <h2 id="prompt" ref={heading} tabIndex={-1}><QuizText text={question.prompt} /></h2>
-              {question.passage && <QuestionPassage passage={question.passage} attribution={course.scriptureAttribution} />}
+              {course.scriptureAttribution && <QuestionScripture key={question.id} question={question} attribution={course.scriptureAttribution} />}
               {question.figure && <QuestionFigure figure={question.figure} />}
               {question.code && <pre className="question-code"><code>{question.code}</code></pre>}
               <fieldset className="choices" aria-labelledby="prompt" disabled={saving || submitted !== undefined || conflict}>

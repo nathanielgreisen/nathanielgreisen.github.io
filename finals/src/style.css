@@ -154,11 +154,18 @@ h1 { font-size: clamp(1.65rem, 5vw, 2.3rem); font-weight: 650; letter-spacing: -
 .quiz-conventions p { margin-top: 6px; }
 .quiz-panel h2 { font-size: clamp(1.25rem, 3.5vw, 1.75rem); line-height: 1.27; letter-spacing: -0.025em; }
 .quiz-panel h2:focus { outline: none; }
-.quiz-passage { margin: 14px 0; padding: 10px 12px; border-left: 2px solid var(--strong-outline); background: var(--well); }
+.question-scripture { margin-top: 14px; }
+.quiz-passage { margin: 0 0 8px; padding: 10px 12px; border-left: 2px solid var(--strong-outline); background: var(--well); }
 .quiz-passage blockquote { margin: 0; line-height: 1.55; }
 .quiz-passage figcaption { margin-top: 7px; color: var(--muted); font-size: 0.875rem; }
-.quiz-passage a { color: var(--green); }
 .quiz-passage small { display: block; margin-top: 4px; font-size: 0.8125rem; }
+.scripture-reader summary { width: fit-content; padding-block: 6px; color: var(--green); cursor: pointer; font-size: 0.9375rem; }
+.scripture-reader-body { display: grid; gap: 8px; margin-top: 6px; }
+.scripture-passage-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.scripture-passage-list button { min-height: 36px; padding: 6px 10px; }
+.scripture-passage-list [aria-pressed="true"] { border-color: var(--strong-outline); color: var(--green); }
+.scripture-frame { display: block; width: 100%; height: min(55svh, 360px); min-height: 190px; border: 1px solid var(--outline); border-radius: 6px; background: #101411; }
+.scripture-source { width: fit-content; color: var(--muted); font-size: 0.8125rem; }
 .boolean-negation { position: relative; display: inline-block; line-height: 1.1; }
 .boolean-negation::before {
   content: '';
