@@ -42,7 +42,7 @@ export function completedMock(course, record) {
   const ids = mock?.question_order;
   return ids?.length === course.mockSize && new Set(ids).size === course.mockSize &&
     course.questions.filter(question => ids.includes(question.id) &&
-      Number.isInteger(mock.answers[question.id]) && question.choices[mock.answers[question.id]] !== undefined
+      Number.isInteger(mock.answers?.[question.id]) && question.choices[mock.answers[question.id]] !== undefined
     ).length === course.mockSize ? mock : null;
 }
 

@@ -280,8 +280,8 @@ h2 + .quiz-figure { margin-top: 14px; }
   color: var(--muted);
   font-size: 0.875rem;
 }
-.shell--statistics { align-items: start; }
-.statistics { width: min(100%, 900px); }
+.shell--statistics { align-items: start; grid-template-columns: minmax(0, 1fr); }
+.statistics { width: min(100%, 900px); min-width: 0; }
 .stats-panel { padding: clamp(16px, 4vw, 30px); }
 .stats-panel h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
 .stats-panel h2 { font-size: 1.15rem; letter-spacing: -0.02em; }

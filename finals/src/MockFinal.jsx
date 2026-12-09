@@ -13,6 +13,7 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, st
   const [draft, setDraft] = useState(null);
   const [reviewing, setReviewing] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
   const [justFinished, setJustFinished] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -97,16 +98,19 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, st
   }
 
   function back(event) {
-    if (busy.current) {
-      event.preventDefault();
-      return;
+    if (!draft && !busy.current) return;
+    event.preventDefault();
+    if (!busy.current) {
+      setConfirmReset(false);
+      setConfirmExit(true);
     }
-    if (!leaveGuard.current) return;
-    if (leaveGuard.current()) {
-      leaveGuard.current = null;
-    } else {
-      event.preventDefault();
-    }
+  }
+
+  function close() {
+    leaveGuard.current = null;
+    setConfirmExit(false);
+    setDraft(null);
+    location.hash = practiceHref;
   }
 
   const pastQuestions = result ? roundQuestions(course, result.question_order) : [];
@@ -117,7 +121,7 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, st
         <header className="quiz-header">
           <a href={practiceHref} className="text-button" onClick={back}>Full quiz</a>
           {draft && <button className="text-button" disabled={saving || confirmReset}
-            onClick={() => setConfirmReset(true)}>Reset mock final</button>}
+            onClick={() => { setConfirmExit(false); setConfirmReset(true); }}>Reset mock final</button>}
           <span className="course-code">{course.code}</span>
         </header>
         {confirmReset && (
@@ -125,10 +129,19 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, st
             action="Reset mock final" saving={saving}
             onCancel={() => setConfirmReset(false)} onConfirm={reset} />
         )}
+        {confirmExit && (
+          <ResetPrompt label="Leave confirmation" message={leaveMessage} action="Leave mock final"
+            saving={saving} onCancel={() => setConfirmExit(false)} onConfirm={close} />
+        )}
         <div className="panel quiz-panel">
           {draft ? (
             <MockAttempt course={course} draft={draft} saving={saving} leaveGuard={leaveGuard} onFinish={finish} statistics={statistics}
-              onRestore={() => { if (!busy.current) setDraft(null); }} />
+              onRestore={() => {
+                if (busy.current) return;
+                setConfirmExit(false);
+                setConfirmReset(false);
+                setDraft(null);
+              }} />
           ) : (
             <>
               <header className="quiz-course"><h1>{course.title}</h1></header>
