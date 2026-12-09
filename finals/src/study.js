@@ -1,4 +1,4 @@
-import { questionsById, shuffleChoices, shuffleQuestions } from './quiz-order.js';
+import { questionsById, shuffle, shuffleChoices, shuffleQuestions } from './quiz-order.js';
 
 const retryDelay = 20 * 60 * 1000;
 const day = 24 * 60 * 60 * 1000;
@@ -25,6 +25,16 @@ export function openRound(round) {
 export function retryRound(course, record) {
   const targets = needsPractice(course.questions, record?.answers ?? {}, record?.study?.guesses);
   return targets.length ? createRound(course, targets, record) : null;
+}
+
+export function mockRound(course, record) {
+  const questions = shuffle([...course.questions]).slice(0, course.mockSize);
+  const previous = { ...record?.choice_order, ...record?.study?.mock?.choice_order };
+  return {
+    answers: {},
+    question_order: questions.map(question => question.id),
+    choice_order: shuffleChoices(questions, previous),
+  };
 }
 
 export function roundQuestions(course, round) {
@@ -60,4 +70,14 @@ export function scheduleAnswer(record, question, confident, now, mode) {
   const delay = reviewIntervals[previous.step] * day;
   const step = Math.min(previous.step + 1, reviewIntervals.length - 1);
   return { ...schedule, [question.id]: { dueAt: now + delay, step } };
+}
+
+export function scheduleMockMisses(record, questions, answers, now) {
+  const schedule = { ...record?.study?.schedule };
+  for (const question of questions) {
+    if (answers[question.id] === question.correct) continue;
+    const dueAt = Math.min(reviewEntry(record, question)?.dueAt ?? Infinity, now + retryDelay);
+    schedule[question.id] = { dueAt, step: 0 };
+  }
+  return schedule;
 }

@@ -7,7 +7,7 @@ function restoreOrder(canonical, savedOrder) {
   return canonical.every(index => indexes.has(index)) ? savedOrder : canonical;
 }
 
-function shuffle(items) {
+export function shuffle(items) {
   for (let index = items.length - 1; index > 0; index -= 1) {
     const swap = Math.floor(Math.random() * (index + 1));
     [items[index], items[swap]] = [items[swap], items[index]];

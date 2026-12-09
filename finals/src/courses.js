@@ -37,9 +37,11 @@ const christianQuestions = christianFaith.questions.map(question => {
 
 export const courses = [
   practiceCourse('ENGR2250', 'Discrete Structures', 2, engineeringBank(discreteQuestions), {
+    mockSize: 30,
     conventions: 'P(n, r) denotes permutations and C(n, r) denotes combinations. In Boolean expressions, + means OR, juxtaposition means AND, and an overbar or ¬ means NOT. Integer division uses the floor quotient.',
   }),
   practiceCourse('ENGR2270', 'Data Structures', 2, engineeringBank(dataQuestions), {
+    mockSize: 30,
     conventions: 'Use zero-based array indices, distinct keys, and tree height measured in edges (empty tree height −1). In pseudocode, = denotes equality in conditions and assignment in updates. Diagrams are not to scale.',
   }),
   practiceCourse('CHST3700', 'The Christian Faith', 2, christianQuestions, {
