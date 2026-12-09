@@ -188,6 +188,14 @@ h1 { font-size: clamp(1.65rem, 5vw, 2.3rem); font-weight: 650; letter-spacing: -
 .quiz-passage figcaption { margin-top: 7px; color: var(--muted); font-size: 0.875rem; }
 .quiz-passage a { color: var(--green); }
 .quiz-passage small { display: block; margin-top: 4px; font-size: 0.8125rem; }
+.boolean-negation { position: relative; display: inline-block; line-height: 1.1; }
+.boolean-negation::before {
+  content: '';
+  position: absolute;
+  inset: 0.1em 0.075em auto;
+  border-top: 0.09em solid currentColor;
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .quiz-figure { display: block; width: auto; max-width: 100%; max-height: 190px; object-fit: contain; object-position: left center; }
 h2 + .quiz-figure { margin-top: 14px; }
 .question-code { margin: 15px 0 0; padding: 12px; border-radius: 6px; background: var(--well); overflow-x: auto; }

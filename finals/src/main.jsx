@@ -111,6 +111,20 @@ function QuestionFigure({ figure }) {
   return <img className="quiz-figure" src={figure.image} alt={figure.alt} />;
 }
 
+function QuizText({ text }) {
+  // Draw each combining macron over its own glyph to keep adjacent negations distinct.
+  return text.split(/([a-zA-Z]\u0304)/).map((part, index) => {
+    if (index % 2 === 0) return part;
+    const letter = part[0];
+    return (
+      <span key={index} className="boolean-negation">
+        <span aria-hidden="true">{letter}</span>
+        <span className="visually-hidden">{` not ${letter} `}</span>
+      </span>
+    );
+  });
+}
+
 function QuestionPassage({ passage, attribution }) {
   return (
     <figure className="quiz-passage">
@@ -126,7 +140,7 @@ function QuestionPassage({ passage, attribution }) {
 function AnswerContent({ answer, code }) {
   if (typeof answer !== 'string') return <QuestionFigure figure={answer} />;
   if (code) return <code className="answer-code">{answer}</code>;
-  return <span>{answer}</span>;
+  return <span><QuizText text={answer} /></span>;
 }
 
 function Quiz({ course, record, onSave, onConflict }) {
@@ -230,7 +244,7 @@ function Quiz({ course, record, onSave, onConflict }) {
                     const itemOrder = choiceOrder(item, orders?.[item.id]);
                     return (
                       <li key={item.id}>
-                        <h3>{item.prompt}</h3>
+                        <h3><QuizText text={item.prompt} /></h3>
                         {item.passage && <QuestionPassage passage={item.passage} attribution={course.scriptureAttribution} />}
                         <div className="review-answer">
                           <p>Your answer</p>
@@ -242,7 +256,7 @@ function Quiz({ course, record, onSave, onConflict }) {
                             <AnswerContent answer={item.choices[item.correct]} code={item.codeChoices} />
                           </div>
                         )}
-                        {item.explanation && <p className="explanation">{relabelExplanation(item.explanation, itemOrder)}</p>}
+                        {item.explanation && <p className="explanation"><QuizText text={relabelExplanation(item.explanation, itemOrder)} /></p>}
                       </li>
                     );
                   })}
@@ -258,7 +272,7 @@ function Quiz({ course, record, onSave, onConflict }) {
                 </details>
               )}
               <p className="step">Question {index + 1} of {questions.length}{question.topic && ` · ${question.topic}`}</p>
-              <h2 id="prompt" ref={heading} tabIndex={-1}>{question.prompt}</h2>
+              <h2 id="prompt" ref={heading} tabIndex={-1}><QuizText text={question.prompt} /></h2>
               {question.passage && <QuestionPassage passage={question.passage} attribution={course.scriptureAttribution} />}
               {question.figure && <QuestionFigure figure={question.figure} />}
               {question.code && <pre className="question-code"><code>{question.code}</code></pre>}
@@ -280,7 +294,7 @@ function Quiz({ course, record, onSave, onConflict }) {
               {submitted !== undefined && (
                 <div className="feedback explanation" role="status">
                   <strong>{submitted === question.correct ? 'Correct' : 'Incorrect'}. Answer {choiceLetters[order.indexOf(question.correct)]}.</strong>
-                  {question.explanation && ` ${relabelExplanation(question.explanation, order)}`}
+                  {question.explanation && <> <QuizText text={relabelExplanation(question.explanation, order)} /></>}
                 </div>
               )}
               <div className="quiz-actions">
