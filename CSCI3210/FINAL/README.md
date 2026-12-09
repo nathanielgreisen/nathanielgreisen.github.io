@@ -2,7 +2,7 @@ This is my submission for the Final project for CSCI3210 (Web Application Develo
 
 The project can be found on my GitHub [here.](https://github.com/nathanielgreisen/nathanielgreisen.github.io/tree/main/CSCI3210/FINAL)
 
-The project can also be viewed directly on my website [here.](https://nathanielgreisen.github.io/CSCI3210/FINAL/)
+The project can also be viewed directly on my website [here.](https://greisen.dev/CSCI3210/FINAL/)
 
 These are the original 15 features that I added for the midterm:
 1. Users can create their own accounts
