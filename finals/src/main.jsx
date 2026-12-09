@@ -111,6 +111,18 @@ function QuestionFigure({ figure }) {
   return <img className="quiz-figure" src={figure.image} alt={figure.alt} />;
 }
 
+function QuestionPassage({ passage, attribution }) {
+  return (
+    <figure className="quiz-passage">
+      <blockquote cite={passage.source_url}>{passage.text}</blockquote>
+      <figcaption>
+        <a href={passage.source_url} target="_blank" rel="noreferrer">{passage.reference} ({passage.translation})</a>
+        {attribution && <small>{attribution}</small>}
+      </figcaption>
+    </figure>
+  );
+}
+
 function AnswerContent({ answer, code }) {
   if (typeof answer !== 'string') return <QuestionFigure figure={answer} />;
   if (code) return <code className="answer-code">{answer}</code>;
@@ -219,6 +231,7 @@ function Quiz({ course, record, onSave, onConflict }) {
                     return (
                       <li key={item.id}>
                         <h3>{item.prompt}</h3>
+                        {item.passage && <QuestionPassage passage={item.passage} attribution={course.scriptureAttribution} />}
                         <div className="review-answer">
                           <p>Your answer</p>
                           <AnswerContent answer={item.choices[userAnswer]} code={item.codeChoices} />
@@ -229,7 +242,7 @@ function Quiz({ course, record, onSave, onConflict }) {
                             <AnswerContent answer={item.choices[item.correct]} code={item.codeChoices} />
                           </div>
                         )}
-                        <p className="explanation">{relabelExplanation(item.explanation, itemOrder)}</p>
+                        {item.explanation && <p className="explanation">{relabelExplanation(item.explanation, itemOrder)}</p>}
                       </li>
                     );
                   })}
@@ -246,6 +259,7 @@ function Quiz({ course, record, onSave, onConflict }) {
               )}
               <p className="step">Question {index + 1} of {questions.length}{question.topic && ` · ${question.topic}`}</p>
               <h2 id="prompt" ref={heading} tabIndex={-1}>{question.prompt}</h2>
+              {question.passage && <QuestionPassage passage={question.passage} attribution={course.scriptureAttribution} />}
               {question.figure && <QuestionFigure figure={question.figure} />}
               {question.code && <pre className="question-code"><code>{question.code}</code></pre>}
               <fieldset className="choices" aria-labelledby="prompt" disabled={saving || submitted !== undefined || conflict}>
@@ -265,8 +279,8 @@ function Quiz({ course, record, onSave, onConflict }) {
               </fieldset>
               {submitted !== undefined && (
                 <div className="feedback explanation" role="status">
-                  <strong>{submitted === question.correct ? 'Correct' : 'Incorrect'}. Answer {choiceLetters[order.indexOf(question.correct)]}.</strong>{' '}
-                  {relabelExplanation(question.explanation, order)}
+                  <strong>{submitted === question.correct ? 'Correct' : 'Incorrect'}. Answer {choiceLetters[order.indexOf(question.correct)]}.</strong>
+                  {question.explanation && ` ${relabelExplanation(question.explanation, order)}`}
                 </div>
               )}
               <div className="quiz-actions">

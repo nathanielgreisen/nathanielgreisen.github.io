@@ -1,0 +1,1333 @@
+{
+  "questions": [
+    {
+      "id": "Q001",
+      "question": "Why study theology as part of a balanced Christian life?",
+      "choices": {
+        "a": "It replaces the need for interpretation by giving every biblical text the same function.",
+        "b": "It assigns doctrinal authority to whatever practices a community finds most helpful.",
+        "c": "It trains believers to settle questions through reflection apart from prayer or worship.",
+        "d": "It shapes how believers understand God, worship, and practice discipleship."
+      }
+    },
+    {
+      "id": "Q002",
+      "question": "Which pairing best illustrates general and special revelation?",
+      "choices": {
+        "a": "General: truths disclosed to the church. Special: truths available through ordinary observation.",
+        "b": "General: beliefs inherited through tradition. Special: beliefs reached through philosophical argument.",
+        "c": "General: Scripture read in public. Special: Scripture studied privately.",
+        "d": "General: God's power displayed in creation. Special: God's saving self-disclosure in Christ."
+      }
+    },
+    {
+      "id": "Q003",
+      "question": "Why is Romans 1:19–20 commonly used to support general revelation?",
+      "choices": {
+        "a": "It connects what people can know about God's power and deity to what God has made.",
+        "b": "It grounds the authority of Christian teaching in the apostolic witness to Jesus.",
+        "c": "It identifies the Spirit's indwelling as the source of personal spiritual discernment.",
+        "d": "It presents the prophets as receiving particular messages from God."
+      }
+    },
+    {
+      "id": "Q004",
+      "question": "Which claim describes inspiration as taught in 2 Timothy 3:16–17?",
+      "choices": {
+        "a": "Scripture has its source in God and equips God's people for faithful living.",
+        "b": "Scripture's authority rests on the usefulness that later communities assign to it.",
+        "c": "Scripture becomes authoritative when its teaching matches a reader's spiritual experience.",
+        "d": "Scripture equips believers chiefly by recording the inspirational feelings of its authors."
+      }
+    },
+    {
+      "id": "Q005",
+      "question": "A student consults the biblical text, historical Christian teaching, careful argument, and lived Christian experience. Which model best describes this method?",
+      "choices": {
+        "a": "The Wesleyan Quadrilateral, with historical tradition as the final standard.",
+        "b": "The Wesleyan Quadrilateral, with Scripture as the primary standard.",
+        "c": "The distinction between general and special revelation, with four equally authoritative channels.",
+        "d": "The distinction between general and special revelation, with lived experience as the primary standard."
+      }
+    },
+    {
+      "id": "Q006",
+      "question": "What is a reasonable response to the limits of theology when a question goes beyond what God has disclosed?",
+      "choices": {
+        "a": "Affirm what revelation warrants and hold further inferences with humility.",
+        "b": "Give personal experience final authority wherever a theological tradition disagrees.",
+        "c": "Treat every plausible inference as equally authoritative with explicit biblical teaching.",
+        "d": "Withhold every doctrinal claim until God's purposes can be explained exhaustively."
+      }
+    },
+    {
+      "id": "Q007",
+      "question": "Which outline best traces the overarching biblical story from Genesis to Revelation?",
+      "choices": {
+        "a": "Fall, creation, judgment on evil, and redemption without renewal of creation.",
+        "b": "Creation, fall, redemption in Christ, and consummation in new creation.",
+        "c": "Creation, fall, recovery through human obedience, and return to the original garden.",
+        "d": "Creation, covenant law, human moral progress, and entry into a purely spiritual existence."
+      }
+    },
+    {
+      "id": "Q008",
+      "question": "Which summary accurately reflects the Apostles' Creed?",
+      "choices": {
+        "a": "It centers on the Trinity by defining the Son's relation to the Father with the technical wording adopted at Nicaea.",
+        "b": "It follows Israel's story from the patriarchs to the giving of the law and the return from exile.",
+        "c": "It confesses the Father as Creator, the Son's death and resurrection, the Holy Spirit, and the resurrection of the body.",
+        "d": "It defines how Christ is present in Communion and traces the church's offices to the apostles."
+      }
+    },
+    {
+      "id": "Q009",
+      "question": "Which pairing correctly distinguishes a communicable attribute from an incommunicable one?",
+      "choices": {
+        "a": "Both are communicable, since humans may love and live independently in the same sense as God.",
+        "b": "Both are incommunicable, since creatures share no meaningful likeness to God's character.",
+        "c": "Love is communicable. God's self-existence is incommunicable.",
+        "d": "Love is incommunicable. God's self-existence is communicable."
+      }
+    },
+    {
+      "id": "Q010",
+      "question": "Which statement best fits the biblical Creator–creation distinction?",
+      "choices": {
+        "a": "The world depends on God to direct it now, although God had no role in its origin.",
+        "b": "The world depends on God for its existence and is distinct from God.",
+        "c": "The world shares God's own essence and is an extension of divine being.",
+        "d": "The world and its materials are eternal alongside the God who organized them."
+      }
+    },
+    {
+      "id": "Q011",
+      "question": "What does creatio ex nihilo specifically rule out?",
+      "choices": {
+        "a": "God's giving an ordered form to the world once creation began.",
+        "b": "God's giving creatures an active role in caring for creation.",
+        "c": "God's preserving the existence of what he brought into being.",
+        "d": "God's needing already existing matter that he did not create."
+      }
+    },
+    {
+      "id": "Q012",
+      "question": "Which set of observations is best supported by the six-day account in Genesis 1?",
+      "choices": {
+        "a": "God calls the world good before it is ordered, delegates creation to human beings, and rests before they appear.",
+        "b": "God creates by his word, gives creation order, and calls what he made good.",
+        "c": "God creates the heavenly lights as rulers independent of him, then establishes humanity without assigning any responsibility.",
+        "d": "God shapes the world through a struggle, gradually shares authority with other creators, and reserves goodness for humanity."
+      }
+    },
+    {
+      "id": "Q013",
+      "question": "After a drought ends, a Christian describes the rainfall as a providential gift of common grace. Which explanation best fits?",
+      "choices": {
+        "a": "God's ongoing care sustains creation, and the benefit reaches believers and unbelievers alike.",
+        "b": "God's special revelation is communicated to everyone through the amount of rainfall received.",
+        "c": "God's saving grace regenerates everyone who receives the benefit.",
+        "d": "God's original creative act explains the benefit, while providence has ceased."
+      }
+    },
+    {
+      "id": "Q014",
+      "question": "What distinguishes preservation and governance in discussions of providence?",
+      "choices": {
+        "a": "Preservation concerns laws of nature working independently. Governance concerns only rare interruptions of those laws.",
+        "b": "Preservation concerns God's sustaining creation. Governance concerns his directing it toward his purposes.",
+        "c": "Preservation concerns God's first act of creation. Governance concerns God's later decision to cease directing it.",
+        "d": "Preservation concerns God's promise of forgiveness. Governance concerns how civil governments enforce justice."
+      }
+    },
+    {
+      "id": "Q015",
+      "question": "Which ethical conclusion follows from the image of God in Genesis 1 and James 3?",
+      "choices": {
+        "a": "People acquire God's image through mature moral reasoning and therefore receive dignity in proportion to it.",
+        "b": "People deserve dignity as God's image bearers even when they have little power or social standing.",
+        "c": "God's image chiefly applies to believers and therefore governs conduct only within the church.",
+        "d": "God's image grants dignity to humanity as a group while leaving individuals without an ethical claim on one another."
+      }
+    },
+    {
+      "id": "Q016",
+      "question": "How do the seventh day and humanity's creation mandate fit together in Genesis 1–2?",
+      "choices": {
+        "a": "The seventh day is set aside chiefly to show that creation was incomplete until human beings finished it.",
+        "b": "God withdraws from creation, and humans receive independent ownership over it.",
+        "c": "God rests from his completed creative work, and humans are entrusted with tending and governing his world.",
+        "d": "Human stewardship ends on the seventh day because work entered the world only after the fall."
+      }
+    },
+    {
+      "id": "Q017",
+      "question": "What role does the tree of the knowledge of good and evil play in the Genesis 2–3 account?",
+      "choices": {
+        "a": "The command about the tree sets a boundary on human action, which the humans cross by disobeying God.",
+        "b": "God commands the humans to eat when they attain wisdom, but they choose to postpone it.",
+        "c": "The fruit introduces mortality before the serpent raises any question about God's command.",
+        "d": "The tree offers immortality, and the humans lose it by refusing to eat."
+      }
+    },
+    {
+      "id": "Q018",
+      "question": "How does the serpent's persuasion contribute to the entrance of sin in Genesis 3?",
+      "choices": {
+        "a": "It persuades the couple that keeping the command will make them like God without eating.",
+        "b": "It openly affirms God's warning and persuades the couple that death is a necessary stage of obedience.",
+        "c": "It casts doubt on God's word, denies the warning about death, and holds out the prospect of being like God.",
+        "d": "It tells the couple that God has withdrawn the prohibition and exchanged the two trees."
+      }
+    },
+    {
+      "id": "Q019",
+      "question": "Read James 4:13–17, with verse 17 shown. What does the verse add to a definition of sin that only includes committing a prohibited act?",
+      "passage": {
+        "reference": "James 4:17",
+        "translation": "ESV",
+        "text": "So whoever knows the right thing to do and fails to do it, for him it is sin.",
+        "source_url": "https://www.esv.org/James+4:17/"
+      },
+      "choices": {
+        "a": "Sin also includes lacking knowledge of any rule that could guide a better decision.",
+        "b": "Sin also includes experiencing a bad impulse that a person recognizes and resists.",
+        "c": "Sin also includes good actions that fail to produce the results a person intended.",
+        "d": "Sin also includes knowingly failing to do good that one ought to do."
+      }
+    },
+    {
+      "id": "Q020",
+      "question": "In the doctrine of inherited sin, which distinction is accurate?",
+      "choices": {
+        "a": "Inherited corruption concerns accountability in Adam. Inherited guilt is a bent toward sin.",
+        "b": "Inherited corruption is a bent toward sin. Inherited guilt concerns accountability in Adam.",
+        "c": "Inherited corruption arises only from parents' example. Inherited guilt is the feeling of remorse.",
+        "d": "Inherited corruption is bodily mortality. Inherited guilt refers solely to acts a person commits after birth."
+      }
+    },
+    {
+      "id": "Q021",
+      "question": "What does corporate solidarity help explain about the relationship of human beings to Adam and Christ?",
+      "choices": {
+        "a": "Each person's standing depends solely on personally repeating Adam's first act.",
+        "b": "People inherit traits from a group, but a representative's action has no bearing on them.",
+        "c": "The action of a representative can have consequences for those identified with him.",
+        "d": "People lose their individual agency whenever a group's representative acts."
+      }
+    },
+    {
+      "id": "Q022",
+      "question": "Which scenario most directly illustrates structural evil?",
+      "choices": {
+        "a": "A person feels tempted by envy but refuses to act on it.",
+        "b": "An employee knowingly steals once from a company that prohibits and investigates theft.",
+        "c": "A failed business project leaves staff disappointed despite prudent and fair decisions.",
+        "d": "A lending system builds discriminatory exclusions into policies that successive employees continue applying."
+      }
+    },
+    {
+      "id": "Q023",
+      "question": "Why is Genesis 3:15 called the Proto-Euangelion in Christian interpretation?",
+      "choices": {
+        "a": "It introduces Israel's annual sacrifices as the means of defeating the serpent.",
+        "b": "It is read as an early promise that the woman's offspring will defeat the serpent despite suffering a wound.",
+        "c": "It promises that Adam and Eve will immediately regain access to the tree of life.",
+        "d": "It announces that the serpent will be defeated through the couple's new knowledge of good and evil."
+      }
+    },
+    {
+      "id": "Q024",
+      "question": "Which statement expresses classical Trinitarian doctrine?",
+      "choices": {
+        "a": "God is the Father alone, with the Son and Spirit as the highest agents he brought into existence.",
+        "b": "The Father, Son, and Spirit are three divine beings bound together by one common purpose.",
+        "c": "The Father, Son, and Spirit are distinct persons who eternally share the one divine being.",
+        "d": "God is one divine person who acts under three names at different points in history."
+      }
+    },
+    {
+      "id": "Q025",
+      "question": "Which use of Old and New Testament evidence for the Trinity is most careful?",
+      "choices": {
+        "a": "Read the Old Testament's affirmation of one God as a teaching that the New Testament replaces when it identifies the Son and the Spirit.",
+        "b": "Read the Old Testament's affirmation of one God together with indications of divine plurality, and see the three persons named together more explicitly in the New Testament.",
+        "c": "Treat the Father, Son, and Spirit in the New Testament as a first, second, and third deity alongside the God of Israel.",
+        "d": "Treat the plural language in Genesis as a complete technical definition of three persons in one essence."
+      }
+    },
+    {
+      "id": "Q026",
+      "question": "What did the Council of Nicaea in 325 affirm about the Son in response to the dispute associated with Arius?",
+      "choices": {
+        "a": "The Son is of a similar but lesser divine essence than the Father.",
+        "b": "The Son and the Father are two names for one divine person.",
+        "c": "The Son is of the same divine essence as the Father.",
+        "d": "The Son is the first creature through whom God created the others."
+      }
+    },
+    {
+      "id": "Q027",
+      "question": "How do modalism and Arianism depart from classical Trinitarian doctrine in different ways?",
+      "choices": {
+        "a": "Modalism divides God's essence among three beings. Arianism teaches their equality of essence.",
+        "b": "Modalism denies the Son's full and eternal deity. Arianism collapses the distinction of persons.",
+        "c": "Modalism denies the historical incarnation. Arianism identifies Father and Son as one person.",
+        "d": "Modalism collapses the distinction of persons. Arianism denies the Son's full and eternal deity."
+      }
+    },
+    {
+      "id": "Q028",
+      "question": "Which question concerns the economic Trinity?",
+      "choices": {
+        "a": "How should the term person be understood when applied to God in himself?",
+        "b": "How can the persons be eternally distinct within the one God?",
+        "c": "How do the Father, Son, and Spirit act in the work of salvation?",
+        "d": "What does it mean for Father, Son, and Spirit to share the same divine essence?"
+      }
+    },
+    {
+      "id": "Q029",
+      "question": "Which pattern of prayer expresses a practical implication of the doctrine of the Trinity?",
+      "choices": {
+        "a": "Approaching the Son for access to a deity who remains separate from the Son and Spirit.",
+        "b": "Approaching the Father through the Son in the Holy Spirit.",
+        "c": "Approaching the Father while treating the Son and Spirit as names with no real personal distinction.",
+        "d": "Approaching each person for a different blessing because their purposes are independent."
+      }
+    },
+    {
+      "id": "Q030",
+      "question": "Which research question belongs to general eschatology rather than individual eschatology?",
+      "choices": {
+        "a": "How will Christ's return renew the created order and bring final judgment?",
+        "b": "Why is resurrection necessary for the redemption of a believer's body?",
+        "c": "How can a believer remain in Christ's presence after physical death?",
+        "d": "What is the condition of a believer between death and bodily resurrection?"
+      }
+    },
+    {
+      "id": "Q031",
+      "question": "In John 11:23–27 and John 5:21–29, what grounds the hope of bodily resurrection?",
+      "choices": {
+        "a": "Jesus himself has the authority to give life and raise the dead.",
+        "b": "Jesus entrusts the resurrection of the dead to those who witness his miracles.",
+        "c": "Jesus confirms that human souls naturally restore their bodies after death.",
+        "d": "Jesus teaches that resurrection follows from the judgment of one's works alone."
+      }
+    },
+    {
+      "id": "Q032",
+      "question": "Which account best integrates Philippians 3 with Jesus' appearance to his disciples after the resurrection in Luke 24?",
+      "choices": {
+        "a": "Christ transforms believers' bodies to be like his glorious body, and Jesus' risen life is genuinely embodied.",
+        "b": "Christ brings about moral transformation alone, and Jesus' resurrection provides an example of inward renewal.",
+        "c": "Christ gives a disembodied future, and Jesus' appearance in Luke is an illustration of that state.",
+        "d": "Christ restores believers' bodies to ordinary mortal life, the condition in which Jesus is depicted after rising."
+      }
+    },
+    {
+      "id": "Q033",
+      "question": "What does Paul mean by describing Christ as the firstfruits in 1 Corinthians 15:20–23?",
+      "choices": {
+        "a": "Christ's resurrection gives a model of individual recovery that is unrelated to the effects of Adam's fall.",
+        "b": "Christ's resurrection inaugurates the harvest of resurrection that will follow for those who belong to him.",
+        "c": "Christ's resurrection demonstrates that everyone received a glorified body at the same time he did.",
+        "d": "Christ's resurrection is unique and leaves the rest of humanity in an everlasting disembodied state."
+      }
+    },
+    {
+      "id": "Q034",
+      "question": "Read 1 Corinthians 15:35–44, with verse 42 shown. How does the contrast in verse 42 guide the reading of Paul's reference to a spiritual body in verse 44?",
+      "passage": {
+        "reference": "1 Corinthians 15:42",
+        "translation": "ESV",
+        "text": "So is it with the resurrection of the dead. What is sown is perishable; what is raised is imperishable.",
+        "source_url": "https://www.esv.org/1+Corinthians+15:42/"
+      },
+      "choices": {
+        "a": "Paul is describing a raised body transformed from perishable to imperishable.",
+        "b": "Paul is describing a restored mortal body whose ordinary properties remain unchanged.",
+        "c": "Paul is describing a soul that survives because bodily existence cannot be spiritual.",
+        "d": "Paul is describing conversion before death through an image of inward moral improvement."
+      }
+    },
+    {
+      "id": "Q035",
+      "question": "How does the longing expressed in Romans 8:23 clarify what believers still await?",
+      "choices": {
+        "a": "Believers must await resurrection before they can receive any work of the Spirit.",
+        "b": "Believers still await the redemption of their bodies even though they already have the firstfruits of the Spirit.",
+        "c": "Believers already possess all the benefits of resurrection as soon as they receive the Spirit.",
+        "d": "The inward soul alone needs redemption because physical existence belongs to the fallen order."
+      }
+    },
+    {
+      "id": "Q036",
+      "question": "According to 2 Corinthians 5:6–8 and 1 Corinthians 15:22–23, what sequence awaits a believer who dies before Christ returns?",
+      "choices": {
+        "a": "Physical death, final judgment of the whole creation, then a wait for Christ to return and raise the dead.",
+        "b": "Physical death, a disembodied state away from Christ, then first entry into his presence at resurrection.",
+        "c": "Physical death, presence with Christ in a disembodied state, then bodily resurrection at Christ's return.",
+        "d": "Physical death, bodily resurrection immediately, then a disembodied state at Christ's return."
+      }
+    },
+    {
+      "id": "Q037",
+      "question": "Which argument supports the believer's hope of being with Christ during the intermediate state?",
+      "choices": {
+        "a": "Personal communion with Christ depends on having a glorified body and begins only at the resurrection.",
+        "b": "Death cannot separate believers from Christ, and being away from the body can mean being with him.",
+        "c": "Death temporarily breaks the believer's union with Christ, and resurrection restores it.",
+        "d": "Christ's presence is only another description of being remembered by the church until he returns."
+      }
+    },
+    {
+      "id": "Q038",
+      "question": "What does the account of the rich man and Lazarus in Luke 16 suggest about the intermediate state?",
+      "choices": {
+        "a": "It depicts sharply different postmortem conditions for the two men before the account of any general resurrection.",
+        "b": "It presents a transferable status that allows the rich man to cross to Abraham after sufficient repentance.",
+        "c": "It identifies the rich man as having reached the final Lake of Fire only after the judgment of all the dead.",
+        "d": "It teaches that the two men enter the same condition and are distinguished only in their earthly lives."
+      }
+    },
+    {
+      "id": "Q039",
+      "question": "In a traditional Christian account of the intermediate state, how are Sheol and Abraham's bosom related?",
+      "choices": {
+        "a": "Sheol and the Lake of Fire are two names for the place of comfort prepared for the righteous.",
+        "b": "Sheol is the abode of the dead, and Abraham's bosom represents the place of comfort for the righteous.",
+        "c": "Sheol denotes the final home of believers after bodily resurrection, and Paradise refers only to a place of torment.",
+        "d": "Sheol denotes the final Lake of Fire, and Abraham's bosom is another name for the same punishment."
+      }
+    },
+    {
+      "id": "Q040",
+      "question": "Which statement correctly relates Hades to the Lake of Fire in Revelation 20?",
+      "choices": {
+        "a": "Hades is renamed the Lake of Fire before surrendering its dead.",
+        "b": "The Lake of Fire gives up its dead and is itself thrown into Hades.",
+        "c": "Hades remains permanently alongside the Lake of Fire after the final judgment.",
+        "d": "Hades gives up its dead and is itself thrown into the Lake of Fire."
+      }
+    },
+    {
+      "id": "Q041",
+      "question": "In a symbolic reading of Revelation 21:1, what does the absence of the sea represent?",
+      "choices": {
+        "a": "It indicates that creation survives but that the curse remains active outside the city.",
+        "b": "It pictures the separation of the nations from God's presence.",
+        "c": "It pictures the removal of chaotic power and evil from the renewed created order.",
+        "d": "It indicates that eternal life takes place outside any created order."
+      }
+    },
+    {
+      "id": "Q042",
+      "question": "How do the absence of a temple and the city's light express the same theme in Revelation 21?",
+      "choices": {
+        "a": "The people have no temple in the city because they still meet God through a sanctuary elsewhere.",
+        "b": "God is present only through the city itself, which replaces both the temple and the heavenly lights.",
+        "c": "The city's inhabitants supply their own light because God's presence remains outside its walls.",
+        "d": "God dwells directly with his people, and his glory gives the city light."
+      }
+    },
+    {
+      "id": "Q043",
+      "question": "Which description best connects the end of the curse with life throughout eternity?",
+      "choices": {
+        "a": "God's people reign over a world still subject to death but receive a temporary respite in the city.",
+        "b": "God's people are free from pain in worship, while the curse continues to govern ordinary life.",
+        "c": "God's people are freed from death and pain and continue in worship, service, and reigning with Christ.",
+        "d": "God's people cease serving once they are free of pain, because work and worship belonged to the old creation."
+      }
+    },
+    {
+      "id": "Q044",
+      "question": "Which answer correctly relates the conflict in Ephesians 6 to Satan's fate in Revelation 20?",
+      "choices": {
+        "a": "Believers now face spiritual opposition, and Satan ultimately faces judgment in the Lake of Fire.",
+        "b": "Believers face only human opposition, and Satan's judgment is completed in the intermediate state.",
+        "c": "Satan is ultimately judged by remaining in Hades as the ruler of its inhabitants.",
+        "d": "Present spiritual opposition will be resolved by restoring Satan to his original office."
+      }
+    },
+    {
+      "id": "Q045",
+      "question": "Which cluster of biblical images is associated with the final judgment of the wicked?",
+      "choices": {
+        "a": "Abraham's bosom, the tree of life, and the city with open gates.",
+        "b": "The firstfruits, fire that tests a builder's work, and a crown.",
+        "c": "Outer darkness, eternal fire, destruction, and torment.",
+        "d": "The curse lifted, the nations' glory, and the healing of the nations."
+      }
+    },
+    {
+      "id": "Q046",
+      "question": "How do Matthew 11:20–24 and Luke 12:47–48 support the idea of judgment according to deeds?",
+      "choices": {
+        "a": "The passages teach that greater knowledge gives greater immunity to judgment.",
+        "b": "The passages apply different penalties only before death and require uniform punishment after death.",
+        "c": "The passages support proportionate accountability, taking deeds and received knowledge into account.",
+        "d": "The passages ground every difference in punishment in membership in one nation rather than in conduct or knowledge."
+      }
+    },
+    {
+      "id": "Q047",
+      "question": "Which claim distinguishes the traditional view of final punishment from restorationism and annihilationism?",
+      "choices": {
+        "a": "The judgment of the wicked ends their existence after some period of punishment.",
+        "b": "The punishment of the wicked ultimately reforms every person who undergoes it.",
+        "c": "God removes immortality from the wicked after offering them a further chance.",
+        "d": "The punishment of the wicked continues without end."
+      }
+    },
+    {
+      "id": "Q048",
+      "question": "A writer argues that postmortem punishment can be severe but that its purpose is to restore, and everyone will in the end reach heaven. Which view is this?",
+      "choices": {
+        "a": "The traditional view of punishment with degrees of severity.",
+        "b": "Annihilationism in the form of conditional immortality.",
+        "c": "The intermediate-state view of immediate presence with Christ for believers.",
+        "d": "Restorationism or universalism."
+      }
+    },
+    {
+      "id": "Q049",
+      "question": "Which claim is central to the doctrine of conditional immortality?",
+      "choices": {
+        "a": "Human beings are not inherently immortal, and God grants immortality to the saved.",
+        "b": "Every human is inherently immortal, but all are eventually reconciled to God.",
+        "c": "Every human receives immortality at judgment, including those permanently under punishment.",
+        "d": "The wicked lose conscious enjoyment of God while continuing forever because immortality is intrinsic to human nature."
+      }
+    },
+    {
+      "id": "Q050",
+      "question": "In Christian theology, how can believers be free from condemnation and still have their works judged?",
+      "choices": {
+        "a": "Believers do not face condemnation for sin, but their works are evaluated for reward.",
+        "b": "Believers' works establish their forgiveness when their rewards outweigh their sins.",
+        "c": "Believers are exempt from any evaluation because their works have no bearing on reward.",
+        "d": "Believers receive or lose their resurrected bodies based on the works evaluated."
+      }
+    },
+    {
+      "id": "Q051",
+      "question": "What response best follows from believing that Christ will evaluate and reward the work of his people?",
+      "choices": {
+        "a": "Regard service to God as optional once faith has secured a place in the kingdom.",
+        "b": "Treat good works as installments toward the forgiveness granted at judgment.",
+        "c": "Practice faithful stewardship now in light of accountability to Christ and participation in his kingdom.",
+        "d": "Measure future rewards by present social standing as evidence of divine approval."
+      }
+    },
+    {
+      "id": "Q052",
+      "question": "How does the seventh day in Genesis relate to the use of the eighth day as a Christian image for new creation?",
+      "choices": {
+        "a": "The seventh day is the new creation itself, while the eighth day is the final day of God's original creative work.",
+        "b": "The seventh day starts the creation of humanity, while the eighth day hands over creation to humans independently of God.",
+        "c": "The seventh day marks the fall, while the eighth day refers to the disembodied state between death and resurrection.",
+        "d": "The seventh day marks rest after the original creation, while the eighth day points toward new creation, already anticipated by the Spirit-filled church."
+      }
+    },
+    {
+      "id": "Q053",
+      "question": "According to 1 Corinthians 15:51–54, what happens to believers still alive when the dead are raised at Christ's return?",
+      "choices": {
+        "a": "The dead are raised imperishable, while those alive continue in mortal bodies through the new creation.",
+        "b": "Only those who were alive at the return are changed, while believers who died remain with Christ without bodies.",
+        "c": "All believers must enter the intermediate state at the return so they can subsequently receive bodies at the judgment.",
+        "d": "The dead are raised imperishable, and those still alive are changed without first passing through the intermediate state."
+      }
+    },
+    {
+      "id": "Q054",
+      "question": "Which pairing correctly identifies how atonement and new creation address different effects of sin?",
+      "choices": {
+        "a": "Atonement supplies a moral example. New creation is the disembodied condition immediately after death.",
+        "b": "Atonement addresses only the consequences of Adam's sin. New creation is the present forgiveness of individual sins.",
+        "c": "Atonement addresses the guilt and penalty of sin. New creation includes resurrection and a renewed world.",
+        "d": "Atonement restores mortal bodies. New creation credits believers with Christ's righteousness."
+      }
+    },
+    {
+      "id": "Q055",
+      "question": "What does the Hebrew verb kaphar convey when it is used in connection with sin and sacrifice?",
+      "choices": {
+        "a": "It conveys making atonement or covering sin in connection with reconciliation.",
+        "b": "It names the annual assembly of Israel independently of its rite of atonement.",
+        "c": "It denotes the physical gesture of laying hands on an offering.",
+        "d": "It describes the crediting of a positive record of righteousness to another person."
+      }
+    },
+    {
+      "id": "Q056",
+      "question": "How does Israel's sacrificial system help explain why forgiveness involves atonement?",
+      "choices": {
+        "a": "They explain how sin's guilt is dealt with and supply a framework for understanding Christ's cross.",
+        "b": "The sacrifices show that forgiveness rests on ongoing animal offerings even after Christ's work is complete.",
+        "c": "The sacrifices show that confession was sufficient because the offering itself served only as a public record.",
+        "d": "The sacrifices show that reconciliation came from accumulating good works to outweigh the offense."
+      }
+    },
+    {
+      "id": "Q057",
+      "question": "In Leviticus 1:3–5, what is the offerer's act of semicha and what follows it?",
+      "choices": {
+        "a": "The priest lays hands on the offerer after sprinkling blood, commissioning that person to prepare the next offering.",
+        "b": "The people collectively lay hands on the high priest, who then offers an animal without the worshiper's involvement.",
+        "c": "The offerer puts both hands on an altar while the chosen animal is released alive into the wilderness.",
+        "d": "The offerer lays a hand on the animal's head to identify with the offering before it is slaughtered."
+      }
+    },
+    {
+      "id": "Q058",
+      "question": "What distinguishes Yom Kippur in Leviticus 16 from the individual offering example in Leviticus 1?",
+      "choices": {
+        "a": "It removes the need for priestly action and gives each Israelite direct access to the inner sanctuary.",
+        "b": "It limits the offering to sins committed by the high priest and leaves the rest of Israel outside the rite.",
+        "c": "It concerns the community of Israel, with the high priest confessing its sins over a live goat that is sent away.",
+        "d": "It requires each household to offer the goat it has designated to bear only its own sins."
+      }
+    },
+    {
+      "id": "Q059",
+      "question": "What does the figure of the Suffering Servant in Isaiah 53 add to the sacrificial pattern found in Leviticus?",
+      "choices": {
+        "a": "The text assigns the bearing of others' sin to a person, using imagery that connects suffering and sacrifice.",
+        "b": "The text places responsibility for sin wholly on each individual and rules out anyone bearing it for another.",
+        "c": "The text describes the servant chiefly as a priest who sends an animal away without himself bearing sin.",
+        "d": "The text depicts the servant making a sacrifice for his own wrongdoing before helping the people."
+      }
+    },
+    {
+      "id": "Q060",
+      "question": "Read Hebrews 10:11–14, with verse 14 shown. What conclusion does verse 14 support in the author's comparison of Christ's offering and the priests' sacrifices?",
+      "passage": {
+        "reference": "Hebrews 10:14",
+        "translation": "ESV",
+        "text": "For by a single offering he has perfected for all time those who are being sanctified.",
+        "source_url": "https://www.esv.org/Hebrews+10:14/"
+      },
+      "choices": {
+        "a": "Christ's first offering inaugurates a series that each new generation must continue.",
+        "b": "Christ's one offering achieves a lasting result that repeated offerings could not achieve.",
+        "c": "Christ's one offering begins a process in which later sacrifices are needed to perfect believers.",
+        "d": "Christ's one offering differs from the repeated offerings in frequency alone, with the same effect."
+      }
+    },
+    {
+      "id": "Q061",
+      "question": "What do a Levitical offering and Christ's sacrifice as the Lamb of God have in common?",
+      "choices": {
+        "a": "In both, the offering's effectiveness depends on how consistently the worshiper repeats it.",
+        "b": "In both, the blood cleanses definitively and brings the previous sacrificial system to its end.",
+        "c": "In both, a sacrificial victim acts in the place of the person or people for whom atonement is sought.",
+        "d": "In both, the victim's lifelong human obedience is credited to the worshiper."
+      }
+    },
+    {
+      "id": "Q062",
+      "question": "Alongside dealing with sin, what benefit does Christ's sacrifice provide that a Levitical offering could not?",
+      "choices": {
+        "a": "Christ provides only ritual cleansing and leaves righteousness to be established through future obedience.",
+        "b": "Christ credits the earlier offerings with righteousness so that their repetition can forgive sin permanently.",
+        "c": "Christ supplies his own righteousness to believers as well as dealing with their sin.",
+        "d": "Christ provides the first sacrificial example involving a victim in place of someone else."
+      }
+    },
+    {
+      "id": "Q063",
+      "question": "Which statement expresses the “great exchange” associated with 2 Corinthians 5:21?",
+      "choices": {
+        "a": "Christ first becomes morally sinful and then cleanses himself so he can give others his righteousness.",
+        "b": "Christ credits his righteousness to believers, while their guilt is settled by their own subsequent suffering.",
+        "c": "Christ earns righteousness on his own behalf, and believers receive it only after reproducing his obedience.",
+        "d": "Christ, who knew no sin, bears sin on our behalf, and in him believers become the righteousness of God."
+      }
+    },
+    {
+      "id": "Q064",
+      "question": "Which distinction does simul iustus et peccator preserve?",
+      "choices": {
+        "a": "A believer alternates between full justification and total condemnation whenever conduct changes.",
+        "b": "A believer remains spiritually corrupt because justification is postponed until sin disappears.",
+        "c": "A believer can be counted righteous in Christ and still struggle with sin in this life.",
+        "d": "A believer becomes incapable of sin because justification has completed all sanctification."
+      }
+    },
+    {
+      "id": "Q065",
+      "question": "What does it mean to say that the benefits of Christ's atonement are appropriated by faith?",
+      "choices": {
+        "a": "The believer receives the benefit by relying on a new sacrificial offering for each sin.",
+        "b": "The believer completes Christ's work by supplying sufficient personal merit.",
+        "c": "The believer earns the benefit by accepting a doctrinal statement as true.",
+        "d": "The believer receives the benefit of Christ's completed work by trusting him."
+      }
+    },
+    {
+      "id": "Q066",
+      "question": "A student argues that Israel's sacrifices were either as effective as Christ's sacrifice or had no relationship to it. Which reading best fits Hebrews 10?",
+      "choices": {
+        "a": "The offerings had already removed sin for all time, and Christ's sacrifice confirmed an outcome already achieved through animals.",
+        "b": "The offerings provided a genuine covenantal pattern of atonement that pointed toward the more effective sacrifice of Christ.",
+        "c": "The offerings served as visual lessons about human effort and had no relation to Christ's bearing of sin.",
+        "d": "The offerings earned righteousness for Israel, while Christ's sacrifice introduced atonement for the first time."
+      }
+    },
+    {
+      "id": "Q067",
+      "question": "A student can accurately explain Jesus' identity and death but says the claims are false. Which component of faith does the student demonstrate?",
+      "choices": {
+        "a": "Fiducia, because the student has engaged with Jesus' teaching personally.",
+        "b": "Notitia, because the student understands the claims being made.",
+        "c": "Assensus, because the student has taken a considered position on the claims.",
+        "d": "Assensus and fiducia, because the student distinguishes true statements from false ones."
+      }
+    },
+    {
+      "id": "Q068",
+      "question": "A person knows the gospel and agrees that Jesus saves sinners but relies on a moral record for personal acceptance with God. Which element is missing?",
+      "choices": {
+        "a": "Notitia and assensus, because the person trusts Jesus without knowing or affirming anything about him.",
+        "b": "Notitia, because relying on a moral record proves that the person has never heard the gospel.",
+        "c": "Assensus, because the person doubts every claim about Jesus' ability to save.",
+        "d": "Fiducia, because the person is not depending on Jesus for personal salvation."
+      }
+    },
+    {
+      "id": "Q069",
+      "question": "Why does the accuracy of notitia matter to saving faith?",
+      "choices": {
+        "a": "Orthodoxy is the part of faith that consists in approval rather than understanding.",
+        "b": "Correct knowledge earns the salvation for which trust is later given as a reward.",
+        "c": "Sufficient doctrinal precision makes personal dependence on Jesus unnecessary.",
+        "d": "Personal trust has an identifiable object, so what one knows about Jesus and his work matters."
+      }
+    },
+    {
+      "id": "Q070",
+      "question": "What aspect of faith is Martin Luther illustrating when he speaks of staking one's life on God's grace?",
+      "choices": {
+        "a": "Faith is the expectation that moral achievements will establish one's acceptance with God.",
+        "b": "Faith is certainty that every desired outcome will occur in this life.",
+        "c": "Faith is a living confidence in God's grace on which a person relies.",
+        "d": "Faith is assent to a doctrine whose truth can be evaluated from a distance."
+      }
+    },
+    {
+      "id": "Q071",
+      "question": "How can salvation by grace encourage obedience when it is received as a gift?",
+      "choices": {
+        "a": "Grace provides initial acceptance, which believers must then earn again through obedience.",
+        "b": "Attachment to Christ reshapes what believers love, so growing obedience follows from saving faith.",
+        "c": "Saving faith prevents any further temptation as soon as it is exercised.",
+        "d": "Grace cancels the importance of all commands once a person agrees with the gospel."
+      }
+    },
+    {
+      "id": "Q072",
+      "question": "What does the metaphor of faith as spiritual glue suggest about how a believer changes?",
+      "choices": {
+        "a": "Trust binds believers to Christ, and their attachment to him leads to growing likeness to him.",
+        "b": "Faith binds believers to Christ only after they have achieved enough likeness to him.",
+        "c": "Faith binds believers to a set of propositions, and agreement by itself produces maturity.",
+        "d": "Trust secures a future reward while character develops independently of Christ."
+      }
+    },
+    {
+      "id": "Q073",
+      "question": "A judge chooses to stay in jail with a man he has sentenced. Which aspect of Christ's work does the judge's willingness to share the man's situation best illustrate?",
+      "choices": {
+        "a": "Christ's passion as the bearing of spiritual abandonment.",
+        "b": "Christ's lifelong active obedience on our behalf.",
+        "c": "Christ's incarnation and self-emptying for us.",
+        "d": "Christ's priestly advocacy after his resurrection."
+      }
+    },
+    {
+      "id": "Q074",
+      "question": "How does Philippians 2:5–8 explain Christ's self-emptying, or kenosis?",
+      "choices": {
+        "a": "Christ humbles himself by taking the form of a servant and becoming obedient even to death.",
+        "b": "Christ retains a position of visible privilege while assigning the burdens of human life to others.",
+        "c": "Christ obtains equality with God by first completing an entirely human life of service.",
+        "d": "Christ gives up his divine identity permanently so that he can become human."
+      }
+    },
+    {
+      "id": "Q075",
+      "question": "How does Christ's active obedience differ from his passive obedience?",
+      "choices": {
+        "a": "Active obedience is his submission to suffering. Passive obedience is his righteous life before suffering.",
+        "b": "Active obedience is his present work in heaven. Passive obedience is his entry into the world as a human.",
+        "c": "Active obedience is his righteous life of obedience on our behalf. Passive obedience is his suffering on our behalf.",
+        "d": "Active obedience is his supernatural power over death. Passive obedience is his refusal to respond to human weakness."
+      }
+    },
+    {
+      "id": "Q076",
+      "question": "What does the term Christ's passion refer to?",
+      "choices": {
+        "a": "His passion is the inward compassion he expresses while interceding for believers in heaven.",
+        "b": "His passion names the beginning of his incarnation, when he first shares ordinary conditions of human life.",
+        "c": "His saving suffering encompasses both bodily suffering and the spiritual anguish expressed in his cry of forsakenness.",
+        "d": "His saving suffering consists in bodily pain, with forsakenness describing only the disappointment of the disciples."
+      }
+    },
+    {
+      "id": "Q077",
+      "question": "Which activity belongs to Christ's present work on behalf of believers?",
+      "choices": {
+        "a": "Interceding for believers, advocating for them, and reigning on their behalf.",
+        "b": "Remaining in heaven without acting on behalf of believers until the final judgment.",
+        "c": "Delegating all advocacy to the church while retaining only the memory of his earlier work.",
+        "d": "Returning to offer himself again each time a believer sins."
+      }
+    },
+    {
+      "id": "Q078",
+      "question": "Which outline moves from Christ taking on human life through his work on the cross to what he does for believers now?",
+      "choices": {
+        "a": "Christ's incarnation, perfect sacrifice, passion, and present ministry.",
+        "b": "Christ's perfect sacrifice, resurrection appearances, institution of baptism, and final judgment.",
+        "c": "Christ's incarnation, teaching ministry, institution of the Supper, and return.",
+        "d": "Christ's incarnation, inauguration of the church, present ministry, and future creation."
+      }
+    },
+    {
+      "id": "Q079",
+      "question": "Read John 6:35–40, with verse 37 shown. Why does Jesus' description of coming to him illustrate fiducia?",
+      "passage": {
+        "reference": "John 6:37",
+        "translation": "ESV",
+        "text": "All that the Father gives me will come to me, and whoever comes to me I will never cast out.",
+        "source_url": "https://www.esv.org/John+6:37/"
+      },
+      "choices": {
+        "a": "Jesus describes an observer learning the claims about him before deciding whether they are true.",
+        "b": "Jesus asks the hearer to approve his message publicly as evidence of intellectual agreement.",
+        "c": "Jesus speaks of a person turning to him and relying on his promise of welcome.",
+        "d": "Jesus promises to receive those who can first demonstrate adequate fidelity to him."
+      }
+    },
+    {
+      "id": "Q080",
+      "question": "What does the universal church comprise?",
+      "choices": {
+        "a": "The community of all true believers in Jesus Christ for all time.",
+        "b": "The network of congregations that recognize the same ministers and statements of faith.",
+        "c": "The assembly of disciples and their immediate successors who received the Spirit in Acts.",
+        "d": "The worldwide collection of people formally enrolled in Christian congregations today."
+      }
+    },
+    {
+      "id": "Q081",
+      "question": "Which sequence matches four views of the church's origin that locate it at creation, with the patriarch who received God's covenant promises, at Christ's first coming, or with the outpouring of the Spirit?",
+      "choices": {
+        "a": "Adam, Moses, Christ's resurrection, and the conversion of Cornelius.",
+        "b": "Adam, Abraham, the destruction of the temple, and Pentecost.",
+        "c": "Abraham, Sinai, the calling of the apostles, and the conversion of Saul.",
+        "d": "Adam, Abraham, Christ's first coming, and Pentecost."
+      }
+    },
+    {
+      "id": "Q082",
+      "question": "Which argument supports dating the church's inauguration to Pentecost?",
+      "choices": {
+        "a": "The creation mandate instituted a Spirit-baptized Jewish and Gentile church at the time of Adam.",
+        "b": "John the Baptist completed the promised baptism in the Spirit before the public ministry of Jesus began.",
+        "c": "The promise of the Spirit was exhausted when David was anointed, and Pentecost commemorated that earlier inauguration.",
+        "d": "After his resurrection, Jesus still directed the disciples to wait for the promised Spirit."
+      }
+    },
+    {
+      "id": "Q083",
+      "question": "Which combination identifies Jesus as the Spirit-Baptizer and explains why the disciples were told to wait?",
+      "choices": {
+        "a": "John the Baptist identifies himself as the one who baptizes with the Spirit, and John 7 connects the gift to his death.",
+        "b": "John the Baptist identifies the Spirit's coming with his own water baptism, and Acts 1 calls for a return to his baptism.",
+        "c": "John the Baptist announces Jesus as the one who baptizes with the Spirit, and John 7 connects receiving the Spirit with Jesus' glorification.",
+        "d": "John 7 places the promised outpouring before Jesus' glorification, and Acts 1 asks the disciples to report what has already happened."
+      }
+    },
+    {
+      "id": "Q084",
+      "question": "Read Ephesians 3:1–6, with verse 6 shown. What claim does Paul support by calling Gentiles fellow heirs and identifying the gospel as the means of inclusion?",
+      "passage": {
+        "reference": "Ephesians 3:6",
+        "translation": "ESV",
+        "text": "This mystery is that the Gentiles are fellow heirs, members of the same body, and partakers of the promise in Christ Jesus through the gospel.",
+        "source_url": "https://www.esv.org/Ephesians+3:6/"
+      },
+      "choices": {
+        "a": "Gentiles share the same inheritance with Jews in one body through Christ.",
+        "b": "Gentiles share Israel's God while receiving a separate inheritance in a parallel community.",
+        "c": "Gentiles share the gospel's blessings while membership in the one body remains restricted to Jews.",
+        "d": "Gentiles share the same inheritance by first taking on the Mosaic covenant as proselytes."
+      }
+    },
+    {
+      "id": "Q085",
+      "question": "A congregation's attendance can be observed, but the faith of every individual cannot be assessed with certainty by other people. Which distinction explains this?",
+      "choices": {
+        "a": "The visible church is the local congregation. The invisible church is the collection of other denominations.",
+        "b": "The visible church is the church as people see it. The invisible church consists of true believers as God sees them.",
+        "c": "The visible church is the clergy. The invisible church is all regular worshipers without formal office.",
+        "d": "The visible church is everyone already saved. The invisible church is those who have no public connection to a congregation."
+      }
+    },
+    {
+      "id": "Q086",
+      "question": "What practical response follows from distinguishing the visible and invisible church?",
+      "choices": {
+        "a": "Stop gathering for public worship because only God's knowledge of believers is spiritually important.",
+        "b": "View other denominations chiefly as competitors for the same limited share of salvation.",
+        "c": "Keep preaching the gospel in the congregation and remain open to learning from genuine believers beyond one's denomination.",
+        "d": "Reserve gospel preaching for nonattenders because public participation already establishes regeneration."
+      }
+    },
+    {
+      "id": "Q087",
+      "question": "Which pairing correctly distinguishes the Great Commission from the Great Cultural Mandate?",
+      "choices": {
+        "a": "Great Commission: stewarding creation. Great Cultural Mandate: baptizing and teaching disciples of the nations.",
+        "b": "Great Commission: making disciples of the nations. Great Cultural Mandate: stewarding God's world and living as salt and light.",
+        "c": "Great Commission: providing public service without a message. Great Cultural Mandate: taking the gospel to the ends of the earth.",
+        "d": "Great Commission: caring only for existing believers. Great Cultural Mandate: recruiting new church members from other cultures."
+      }
+    },
+    {
+      "id": "Q088",
+      "question": "A church notices that a local business has adapted to a changing neighborhood while its own outreach still assumes everyone knows its traditions. How could the church adapt faithfully?",
+      "choices": {
+        "a": "Keep every existing custom because a change in method necessarily alters doctrine.",
+        "b": "Change how the church communicates and engages locally while retaining its core Christian convictions.",
+        "c": "Choose the church's message and methods entirely by how well they attract the largest audience.",
+        "d": "Revise doctrines that newcomers find challenging while keeping inherited outreach methods."
+      }
+    },
+    {
+      "id": "Q089",
+      "question": "Which example best illustrates the difference between a general and a specific Christian calling?",
+      "choices": {
+        "a": "Discipleship is a specific calling for ordained leaders, and a career is the general calling shared by every Christian.",
+        "b": "The general calling concerns present employment, while the specific calling begins only after death.",
+        "c": "Discipleship is a general calling, and a particular believer may live it out through a calling to teach or practice medicine.",
+        "d": "A career is a general calling, and loving one's neighbor is a specific calling for certain Christians."
+      }
+    },
+    {
+      "id": "Q090",
+      "question": "An actor declines a scene that would conflict with commitments he has made in his marriage. How does his decision illustrate coram Deo?",
+      "choices": {
+        "a": "A Christian lives before God's face in every vocation, including decisions about work and fidelity to commitments.",
+        "b": "A Christian works before God's face primarily when performing an explicitly religious job.",
+        "c": "A Christian should settle work decisions by what earns recognition from a congregation.",
+        "d": "A Christian must leave any profession whose customs sometimes conflict with Christian convictions."
+      }
+    },
+    {
+      "id": "Q091",
+      "question": "What is a means of grace in the life of the church?",
+      "choices": {
+        "a": "A practice that establishes believers' merit once they have earned access to the church's mission.",
+        "b": "A private technique that produces spiritual benefits as long as each action is performed in the right order.",
+        "c": "A rite that secures initial salvation whenever administered, regardless of the participant's faith.",
+        "d": "An activity in the church's fellowship that God uses to strengthen believers' faith and equip them for participation in its mission."
+      }
+    },
+    {
+      "id": "Q092",
+      "question": "Alongside practices such as public worship and mutual prayer, which practice is a means of grace aimed at correcting wrongdoing and restoring a believer?",
+      "choices": {
+        "a": "Election to church office.",
+        "b": "Pilgrimage to a sacred site.",
+        "c": "Marriage ceremonies.",
+        "d": "Church discipline."
+      }
+    },
+    {
+      "id": "Q093",
+      "question": "Why do Christians practice baptism and the Lord's Supper as shared ordinances or sacraments?",
+      "choices": {
+        "a": "They are the only activities through which God can strengthen a Christian's faith.",
+        "b": "Their shared, visible actions express Christian realities and can strengthen the faith of the church.",
+        "c": "They replace preaching and teaching once believers are old enough to participate.",
+        "d": "Their chief purpose is to give a congregation procedures for appointing church leaders."
+      }
+    },
+    {
+      "id": "Q094",
+      "question": "Which Jewish practice offers a historical parallel for the baptism John preached?",
+      "choices": {
+        "a": "Confession over the scapegoat on the Day of Atonement.",
+        "b": "Jewish ritual immersion in a mikveh.",
+        "c": "Laying hands on a burnt offering before sacrifice.",
+        "d": "The household sharing of the Passover meal."
+      }
+    },
+    {
+      "id": "Q095",
+      "question": "A church is teaching a new believer the significance of baptism. Which explanation brings together the themes in Acts 22:16, Romans 6, and 1 Corinthians 12?",
+      "choices": {
+        "a": "It depicts the believer's earning righteousness independently after becoming a member of the church.",
+        "b": "It depicts Christ's death and resurrection but concerns private spiritual experience alone.",
+        "c": "It marks fellowship with other believers as a separate matter from cleansing and union with Christ.",
+        "d": "It depicts cleansing from sin and identification with Christ's death, burial, and resurrection and with his body, the church."
+      }
+    },
+    {
+      "id": "Q096",
+      "question": "Which conclusion about baptismal mode best fits the Greek verb baptizō and the baptism narratives in Mark 1 and Acts 8?",
+      "choices": {
+        "a": "Sprinkling is explicitly prescribed in Acts, although immersion became the historical majority by tradition.",
+        "b": "Immersion is commanded in every circumstance, making every other mode invalid.",
+        "c": "Immersion is favored by the ordinary sense of baptizō and several narrative examples, with room for exceptional cases.",
+        "d": "Pouring is required by the Greek term, although the Gospel accounts suggest a later shift to immersion."
+      }
+    },
+    {
+      "id": "Q097",
+      "question": "Which criterion is central to believers' baptism?",
+      "choices": {
+        "a": "The candidate belongs to a Christian household and has received its covenant sign.",
+        "b": "The candidate is able to profess faith and decide to follow Christ.",
+        "c": "The candidate must first hold a recognized office in a local church.",
+        "d": "The candidate has reached the age of legal adulthood regardless of faith."
+      }
+    },
+    {
+      "id": "Q098",
+      "question": "How do the Roman Catholic and Protestant covenantal rationales for infant baptism differ, and what alternative do Baptists often practice?",
+      "choices": {
+        "a": "Roman Catholic practice connects baptism with regeneration and cleansing original sin. Some Protestants see a covenant sign. Baptists may dedicate infants and baptize professing believers.",
+        "b": "Roman Catholics emphasize the faith already professed by the infant. Some Protestants emphasize legal adulthood. Baptists baptize infants on the parents' profession.",
+        "c": "Roman Catholics and covenantal Protestants give exactly the same rationale, while Baptists reject both baptism and dedication for all ages.",
+        "d": "Roman Catholic practice treats infant baptism as dedication. Some Protestants teach it is required for every child to be saved. Baptists use it as the covenant sign."
+      }
+    },
+    {
+      "id": "Q099",
+      "question": "Which claim about the Lord's Supper is supported by both the Gospel accounts of its institution and Paul's account in 1 Corinthians 11?",
+      "choices": {
+        "a": "Jesus prescribed the meal only until the crucifixion, but Paul introduced it again for a different purpose.",
+        "b": "The apostles instituted the meal after Pentecost to commemorate the creation of the early church.",
+        "c": "Paul introduced bread and a cup to replace a rite Jesus had instituted without any shared elements.",
+        "d": "Jesus instituted the meal with bread and the cup, and the church proclaims his death as it repeats the practice."
+      }
+    },
+    {
+      "id": "Q100",
+      "question": "What happens to the bread and wine according to the Roman Catholic doctrine of transubstantiation?",
+      "choices": {
+        "a": "Christ is received spiritually through faith while his body and blood are not physically present in the elements.",
+        "b": "Christ's body and blood are truly present with the elements while the bread and wine retain their substance.",
+        "c": "Bread and wine signify Christ's death in a memorial with no further claim about a special presence.",
+        "d": "At consecration, the substance of the bread and wine becomes Christ's body and blood while their appearances remain."
+      }
+    },
+    {
+      "id": "Q101",
+      "question": "A theologian affirms that Christ's body and blood are truly received with the bread and wine while the bread and wine remain. Which view best fits?",
+      "choices": {
+        "a": "The Reformed account of spiritual presence received through faith.",
+        "b": "The Roman Catholic account of transubstantiation.",
+        "c": "The strict Zwinglian memorial view.",
+        "d": "The Lutheran account of real presence with the elements."
+      }
+    },
+    {
+      "id": "Q102",
+      "question": "What distinguishes the Reformed spiritual-presence view of the Lord's Supper from a strictly memorial view?",
+      "choices": {
+        "a": "Christ's physical body and blood are received orally together with unchanged bread and wine.",
+        "b": "Believers genuinely commune with Christ spiritually, and the external action expresses this inward communion.",
+        "c": "The outward eating changes the substance of the elements into Christ's body and blood.",
+        "d": "The meal gains its entire significance from the thoughts of participants recalling the crucifixion."
+      }
+    },
+    {
+      "id": "Q103",
+      "question": "A congregation says that in the Supper the bread and cup symbolically call Christ's death to mind. It makes no claim to a distinctive physical or spiritual presence in the meal. Which view is described?",
+      "choices": {
+        "a": "A strict Zwinglian memorial view.",
+        "b": "A Lutheran real-presence view.",
+        "c": "A Roman Catholic transubstantiation view.",
+        "d": "A Reformed spiritual-presence view."
+      }
+    },
+    {
+      "id": "Q104",
+      "question": "Which pair of arguments could a Protestant critic raise against transubstantiation and the sacrificial understanding of the Mass?",
+      "choices": {
+        "a": "Paul explicitly forbids bread and wine at worship, and Hebrews describes the cross as a purely symbolic event.",
+        "b": "The early church omitted the words of institution, and Hebrews locates Christ's sacrifice entirely in the future.",
+        "c": "Jesus sometimes uses metaphors such as “I am the door,” and Hebrews stresses the once-for-all character of his offering.",
+        "d": "Jesus never uses figurative language about himself, and Hebrews treats repeated offerings as sufficient to remove sin."
+      }
+    },
+    {
+      "id": "Q105",
+      "question": "How can the Lord's Supper strengthen faith, and what attitude does Paul call for in 1 Corinthians 11?",
+      "choices": {
+        "a": "Let the signs strengthen faith in God's presence with and in his people, and participate with self-examination and discernment.",
+        "b": "Treat the meal as a private moment of recollection, with self-examination unrelated to the way the congregation treats one another.",
+        "c": "Use the meal to determine whether one has already reached sinless maturity, and abstain until that point.",
+        "d": "Expect grace to be imparted automatically, and examine only whether the minister used the correct ceremony."
+      }
+    },
+    {
+      "id": "Q106",
+      "question": "A church welcomes a visitor whose home congregation shares its confession of faith but asks another baptized visitor from a different tradition to abstain from Communion. What criterion explains the difference?",
+      "choices": {
+        "a": "A public profession of faith, regardless of baptism or church affiliation.",
+        "b": "A shared confession or church affiliation in addition to baptism.",
+        "c": "Baptism and good standing, regardless of church affiliation.",
+        "d": "Participation in the service, regardless of baptism or profession."
+      }
+    },
+    {
+      "id": "Q107",
+      "question": "A church has no ordained pastor available and cannot obtain the elements it normally uses for the Lord's Supper. Which practical questions does this situation raise?",
+      "choices": {
+        "a": "Whether Jesus instituted the practice and whether there is any biblical account of it.",
+        "b": "Whether the supper can serve as a means of grace in the Christian community.",
+        "c": "Whether bread and the cup symbolize anything connected to Christ's death.",
+        "d": "Whether only an ordained person should officiate and whether a local setting affects the choice of elements."
+      }
+    },
+    {
+      "id": "Q108",
+      "question": "A neighborhood lacks after-school care and a place for interested families to learn about Christianity. Which church response addresses both the Great Commission and the Great Cultural Mandate?",
+      "choices": {
+        "a": "Offer after-school care and conclude that its social benefit fulfills the whole commission to make disciples.",
+        "b": "Use the need for care solely to increase attendance, and make enrollment depend on already affirming the church's doctrine.",
+        "c": "Focus on inviting families to learn about discipleship and treat practical needs as outside the church's vocation.",
+        "d": "Offer reliable care as a service to the neighborhood and provide a separate, accessible opportunity for families to explore the gospel."
+      }
+    },
+    {
+      "id": "Q109",
+      "question": "Read 1 Corinthians 11:17–34, with verse 28 shown. At Corinth some people went hungry while others ate and drank to excess. In that setting, what does Paul's call to self-examination require participants to consider?",
+      "passage": {
+        "reference": "1 Corinthians 11:28",
+        "translation": "ESV",
+        "text": "Let a person examine himself, then, and so eat of the bread and drink of the cup.",
+        "source_url": "https://www.esv.org/1+Corinthians+11:28/"
+      },
+      "choices": {
+        "a": "Whether they can verify everyone's inward spiritual state before the congregation shares the meal.",
+        "b": "Whether they have memorized the account of Jesus' final meal before joining the gathering.",
+        "c": "Whether they should withdraw from the meal permanently if they have previously participated badly.",
+        "d": "How they are treating one another at the shared meal, alongside the meaning of the meal itself."
+      }
+    },
+    {
+      "id": "Q110",
+      "question": "What do the baptismal formula of Matthew 28:19 and Paul's benediction in 2 Corinthians 13:14 jointly support?",
+      "choices": {
+        "a": "The Spirit is the highest created messenger and is named to distinguish him from the two divine persons.",
+        "b": "The Spirit is personally distinguished from the Father and Son and named alongside them in the church's worship and blessing.",
+        "c": "The Spirit is a human disposition that disciples cultivate as part of baptism and fellowship.",
+        "d": "The Spirit is another name for Jesus after his ascension, so only two persons are named in either passage."
+      }
+    },
+    {
+      "id": "Q111",
+      "question": "Which set of biblical observations most directly supports the Holy Spirit's personhood?",
+      "choices": {
+        "a": "The Spirit is compared to wind and poured out, so physical motion is the chief evidence of personhood.",
+        "b": "The Spirit has a mind, can be grieved, exercises a will in giving gifts, and is associated with love.",
+        "c": "The Spirit is mentioned after the Father and Son, so the order of mention establishes that he came into existence later.",
+        "d": "The Spirit brings supernatural power, which by itself establishes a personal will and emotions."
+      }
+    },
+    {
+      "id": "Q112",
+      "question": "Read John 16:12–15, with verse 14 shown. How does the Spirit's taking what belongs to Jesus and declaring it to the disciples clarify his mission?",
+      "passage": {
+        "reference": "John 16:14",
+        "translation": "ESV",
+        "text": "He will glorify me, for he will take what is mine and declare it to you.",
+        "source_url": "https://www.esv.org/John+16:14/"
+      },
+      "choices": {
+        "a": "The Spirit prepares the disciples for a message that goes beyond and eventually replaces Jesus' mission.",
+        "b": "The Spirit guides the disciples into truth in a way that continues and glorifies Jesus' work.",
+        "c": "The Spirit shows that his teaching is an independent source unrelated to what Jesus receives from the Father.",
+        "d": "The Spirit confines his ministry to recalling the past and has no role in guiding the disciples afterward."
+      }
+    },
+    {
+      "id": "Q113",
+      "question": "Which pairing distinguishes the Spirit's work in creation from his work in providence?",
+      "choices": {
+        "a": "Genesis presents the Spirit active at creation. Psalm 104 associates God's Spirit with the ongoing life and renewal of creatures.",
+        "b": "Genesis describes ongoing governance alone. Psalm 104 describes a creation unrelated to anything that existed before.",
+        "c": "Both texts concern prophetic inspiration alone and do not connect the Spirit to the life of creation.",
+        "d": "Genesis presents the Spirit as beginning after humanity. Psalm 104 shows his first involvement in creation at Pentecost."
+      }
+    },
+    {
+      "id": "Q114",
+      "question": "Which event illustrates the Spirit commissioning someone for a particular role in the Old Testament?",
+      "choices": {
+        "a": "The Spirit comes upon David when Samuel anoints him, marking him for a God-given role.",
+        "b": "The Spirit seals believers as a pledge of their future inheritance.",
+        "c": "The Spirit opens Lydia's heart to attend to what Paul is preaching.",
+        "d": "The Spirit renews the face of the ground by sustaining the lives of creatures."
+      }
+    },
+    {
+      "id": "Q115",
+      "question": "Which pairing best distinguishes the Spirit's empowerment of action from his communication of God's word in the Old Testament?",
+      "choices": {
+        "a": "Ezekiel being transported illustrates corporate conversion. Micah's preaching illustrates the granting of future inheritance.",
+        "b": "David's leadership illustrates the ongoing renewal of plants. The elders' prophesying illustrates appointment to military command.",
+        "c": "Samson's strength illustrates empowered action. Micah's declaration of Israel's sin illustrates prophetic communication.",
+        "d": "Samson's strength illustrates prophetic communication. Micah's declaration of Israel's sin illustrates military empowerment."
+      }
+    },
+    {
+      "id": "Q116",
+      "question": "How does the promised new-covenant outpouring of the Spirit differ from the selective empowerments described in the Old Testament?",
+      "choices": {
+        "a": "The Spirit comes to dwell permanently in all believers, beyond selective empowerment for particular roles.",
+        "b": "The Spirit begins to act for the first time at Pentecost, which is why no Old Testament prophets spoke by the Spirit.",
+        "c": "The Spirit becomes a temporary gift available chiefly to believers with an extraordinary ministry.",
+        "d": "The Spirit still indwells only prophets and rulers, but New Testament leaders may pass the gift on to their successors."
+      }
+    },
+    {
+      "id": "Q117",
+      "question": "Which distinction correctly describes the Spirit's relation to Jesus and Jesus' relation to believers?",
+      "choices": {
+        "a": "Jesus is conceived by the Spirit, is truly human through birth from Mary, and gives the Spirit to his followers as the Spirit-Baptizer.",
+        "b": "Jesus receives the Spirit from the church at Pentecost and then passes the gift on to John the Baptist.",
+        "c": "Jesus becomes human only when the Spirit comes on him during his public ministry, after which Mary becomes his mother in faith.",
+        "d": "Jesus' conception by the Spirit rules out his sharing true humanity, though the Spirit later helps him appear human."
+      }
+    },
+    {
+      "id": "Q118",
+      "question": "What does it mean to say that Jesus is both the pattern and the source of life in the Spirit?",
+      "choices": {
+        "a": "Jesus models how to live in reliance on the Spirit and provides supernatural enablement for believers to follow him.",
+        "b": "Jesus gives believers power, but his incarnate life supplies no model for its use.",
+        "c": "Jesus models how to live without the Spirit before giving the Spirit to later followers.",
+        "d": "Jesus models obedience, while believers must supply the power to reproduce it independently."
+      }
+    },
+    {
+      "id": "Q119",
+      "question": "In what order do these five accounts of receiving the Holy Spirit occur in Acts?",
+      "choices": {
+        "a": "The Pentecost disciples, Saul, Samaritans, disciples associated with John's baptism, and Cornelius's household.",
+        "b": "The Pentecost disciples, Samaritans, Saul, Cornelius's household, and disciples associated with John's baptism.",
+        "c": "Samaritans, the Pentecost disciples, Cornelius's household, Saul, and disciples associated with John's baptism.",
+        "d": "The Pentecost disciples, Cornelius's household, Samaritans, Saul, and disciples associated with John's baptism."
+      }
+    },
+    {
+      "id": "Q120",
+      "question": "How does the reception of the Spirit by Samaritans and by Cornelius's household relate to Acts 1:8?",
+      "choices": {
+        "a": "It shows that reception of the Spirit was restricted to the original apostles as the mission expanded.",
+        "b": "It shows the gospel remaining within Jerusalem because both groups originated there.",
+        "c": "It shows Gentile inclusion waiting until the recipients adopt the Mosaic covenant in full.",
+        "d": "It shows the Spirit accompanying the gospel's expansion across geographic and ethnic boundaries."
+      }
+    },
+    {
+      "id": "Q121",
+      "question": "How does Lydia's response to Paul's preaching in Acts 16 illustrate God's role in conversion?",
+      "choices": {
+        "a": "Conversion takes place through moral effort alone before the gospel is heard.",
+        "b": "The Spirit's first role begins when a hearer independently produces saving faith and becomes mature.",
+        "c": "The Lord opens the hearer's heart to respond to the proclaimed message.",
+        "d": "The proclamation is unnecessary because regeneration gives the hearer all the content of the gospel."
+      }
+    },
+    {
+      "id": "Q122",
+      "question": "How do monergism and synergism differ when applied to regeneration and sanctification?",
+      "choices": {
+        "a": "Regeneration and sanctification are both joint efforts by which believers contribute merit toward justification.",
+        "b": "Regeneration requires equal contributions from God and the believer, and subsequent sanctification happens without any human response.",
+        "c": "Regeneration is the believer's work, and God begins acting only when sanctification becomes difficult.",
+        "d": "Regeneration is God's work, and subsequent sanctification involves the believer's active response to God at work in them."
+      }
+    },
+    {
+      "id": "Q123",
+      "question": "How can the command to be filled with the Spirit in Ephesians 5 fit with the Spirit's own agency?",
+      "choices": {
+        "a": "The command makes the Spirit's activity unnecessary if the prescribed acts of worship are performed.",
+        "b": "The command is addressed only to the apostles, and later believers cannot respond to it.",
+        "c": "Believers are to produce their own spiritual power first, and the Spirit later confirms it.",
+        "d": "Believers are to respond to the exhortation, and it is the Spirit who does the filling."
+      }
+    },
+    {
+      "id": "Q124",
+      "question": "What do Jesus' parables of the hidden treasure and the pearl of great price illustrate about the motivation for discipleship?",
+      "choices": {
+        "a": "Their discoverers pay the market price for their reward, illustrating how obedience purchases justification.",
+        "b": "Their discoverers gladly give up other things for something of greater value, illustrating obedience that flows from treasuring Christ.",
+        "c": "Their discoverers gain a hidden advantage without surrendering anything, illustrating spiritual growth without costly choices.",
+        "d": "Their discoverers act only under compulsion, illustrating that willingness is unnecessary in sanctification."
+      }
+    },
+    {
+      "id": "Q125",
+      "question": "Which map correctly matches the Spirit's work with the past, present, and future of a believer's life?",
+      "choices": {
+        "a": "Past: human merit that precedes conversion. Present: future inheritance already fully realized. Future: the Spirit's withdrawal after judgment.",
+        "b": "Past: regeneration. Present: growth in Christ. Future: the inheritance for which the Spirit is the pledge.",
+        "c": "Past: spiritual growth before regeneration. Present: final glorification of the body. Future: the first reception of the Spirit.",
+        "d": "Past: the pledge of inheritance alone. Present: the first regeneration at the end of discipleship. Future: commencement of all relationship with Christ."
+      }
+    },
+    {
+      "id": "Q126",
+      "question": "Read Ephesians 1:13–14, with verse 14 shown. What does the word “until” help establish about the Spirit's role as the arrabōn or pledge?",
+      "passage": {
+        "reference": "Ephesians 1:14",
+        "translation": "ESV",
+        "text": "who is the guarantee of our inheritance until we acquire possession of it, to the praise of his glory.",
+        "source_url": "https://www.esv.org/Ephesians+1:14/"
+      },
+      "choices": {
+        "a": "Present reception of the Spirit guarantees a future inheritance believers do not yet possess in full.",
+        "b": "The guarantee depends on believers continuing to supply their own spiritual resources.",
+        "c": "Present reception of the Spirit exhausts the promised inheritance at conversion.",
+        "d": "The guarantee becomes effective only when believers first attain their inheritance in full."
+      }
+    },
+    {
+      "id": "Q127",
+      "question": "Why might Christians describe the Spirit-filled church as an eighth-day community?",
+      "choices": {
+        "a": "Its life brings the new creation to completion, so the renewal pictured in Revelation is already exhausted.",
+        "b": "Its life is an intermediate state in which believers await Christ without any mission in the world.",
+        "c": "Its life is chiefly a return to the seventh day, before humanity was given work to do.",
+        "d": "Its life offers the world a present glimpse of the new creation God will bring to fullness."
+      }
+    },
+    {
+      "id": "Q128",
+      "question": "What principle does Zechariah 4:6 give for understanding how people carry out tasks God gives them?",
+      "choices": {
+        "a": "Dependence on the Spirit rules out people taking an active role in any task God assigns.",
+        "b": "The Spirit's work begins only after human power has accomplished the task it was given.",
+        "c": "The accomplishment of God's purposes depends on his Spirit even when human beings participate.",
+        "d": "A successful effort gives enough evidence by itself that the effort was empowered by God's Spirit."
+      }
+    }
+  ],
+  "esv_attribution": "Scripture quotations marked ESV are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. ESV Text Edition: 2025. All rights reserved."
+}
