@@ -1,5 +1,9 @@
 import { questionsById, shuffleChoices, shuffleQuestions } from './quiz-order.js';
 
+const retryDelay = 20 * 60 * 1000;
+const day = 24 * 60 * 60 * 1000;
+const reviewIntervals = [1, 3, 7, 14];
+
 export function needsPractice(questions, answers, guesses) {
   return questions.filter(question => Object.hasOwn(answers, question.id) &&
     (answers[question.id] !== question.correct || guesses?.[question.id]));
@@ -25,4 +29,35 @@ export function retryRound(course, record) {
 
 export function roundQuestions(course, round) {
   return questionsById(course, round?.question_order ?? []);
+}
+
+function reviewEntry(record, question) {
+  const tracked = record?.study?.schedule?.[question.id];
+  const answer = record?.answers?.[question.id];
+  // Give questions missed before scheduling was introduced a first review.
+  return tracked ?? (answer !== undefined && answer !== question.correct ? { dueAt: 0, step: 0 } : null);
+}
+
+export function dueQuestions(course, record, now) {
+  return course.questions.filter(question => {
+    const review = reviewEntry(record, question);
+    return review && review.dueAt <= now;
+  });
+}
+
+export function retainSchedule(course, record) {
+  return Object.fromEntries(course.questions.flatMap(question => {
+    const entry = reviewEntry(record, question);
+    return entry ? [[question.id, entry]] : [];
+  }));
+}
+
+export function scheduleAnswer(record, question, confident, now, mode) {
+  const schedule = record?.study?.schedule ?? {};
+  const previous = reviewEntry(record, question);
+  if (!confident) return { ...schedule, [question.id]: { dueAt: now + retryDelay, step: 0 } };
+  if (!previous || (mode !== 'retry' && previous.dueAt > now)) return schedule;
+  const delay = reviewIntervals[previous.step] * day;
+  const step = Math.min(previous.step + 1, reviewIntervals.length - 1);
+  return { ...schedule, [question.id]: { dueAt: now + delay, step } };
 }
