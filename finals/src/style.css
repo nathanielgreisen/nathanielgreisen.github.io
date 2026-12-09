@@ -178,8 +178,16 @@ h1 { font-size: clamp(1.65rem, 5vw, 2.3rem); font-weight: 650; letter-spacing: -
 .quiz-panel progress::-webkit-progress-value { background: #619c74; }
 .quiz-panel progress::-moz-progress-bar { background: #619c74; }
 .step { margin-bottom: 8px; font-family: var(--mono); }
+.quiz-conventions { margin-bottom: 18px; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+.quiz-conventions summary { width: fit-content; color: var(--green); cursor: pointer; }
+.quiz-conventions p { margin-top: 6px; }
 .quiz-panel h2 { font-size: clamp(1.25rem, 3.5vw, 1.75rem); line-height: 1.27; letter-spacing: -0.025em; }
 .quiz-panel h2:focus { outline: none; }
+.quiz-figure { display: block; width: auto; max-width: 100%; max-height: 190px; object-fit: contain; object-position: left center; }
+h2 + .quiz-figure { margin-top: 14px; }
+.question-code { margin: 15px 0 0; padding: 12px; border-radius: 6px; background: var(--well); overflow-x: auto; }
+.question-code code, .answer-code { font: 0.875rem/1.5 var(--mono); }
+.answer-code { white-space: pre-wrap; }
 .choices { display: grid; gap: 8px; min-width: 0; margin: 20px 0 0; padding: 0; border: 0; }
 .choice {
   display: flex;
@@ -195,6 +203,8 @@ h1 { font-size: clamp(1.65rem, 5vw, 2.3rem); font-weight: 650; letter-spacing: -
 .choices:enabled .choice { cursor: pointer; }
 .choices:enabled .choice:hover, .choice:has(input:checked) { background: #15281c; border-color: var(--strong-outline); }
 .choice input { accent-color: #6ba680; margin: 0; flex: none; width: 1rem; height: 1rem; }
+.choice-letter { flex: none; color: var(--green); font: 600 0.875rem/1 var(--mono); }
+.choice .quiz-figure { min-width: 0; max-width: min(77%, 270px); max-height: 115px; }
 .choice[data-result="correct"] { background: #163421; border-color: var(--strong-outline); }
 .choice[data-result="incorrect"] { background: #151d17; border-style: dashed; }
 .choice-result { margin-left: auto; color: var(--green); font-size: 0.8125rem; }
@@ -209,6 +219,10 @@ h1 { font-size: clamp(1.65rem, 5vw, 2.3rem); font-weight: 650; letter-spacing: -
 .review li + li { border-top: 1px solid var(--outline); }
 .review h3 { font-size: 1rem; }
 .review p { margin-top: 5px; color: var(--muted); }
+.review-answer { margin-top: 9px; }
+.review-answer p { font-size: 0.875rem; }
+.review-answer .quiz-figure { max-height: 115px; }
+.explanation { white-space: pre-line; }
 
 @media (max-width: 675px) {
   .courses { max-width: 410px; }

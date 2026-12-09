@@ -5,7 +5,7 @@ const url = import.meta.env.VITE_FINALS_SUPABASE_URL || 'https://mydincmjmdzemyw
 const key = import.meta.env.VITE_FINALS_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_Ufp2dBYLPIrXOQSDAxdv8A_cqsTHckD';
 export const supabase = createClient(url, key);
 
-const fields = 'course, bank_version, answers, revision';
+const fields = 'course, bank_version, answers, choice_order, question_order, revision';
 
 export async function loadProgress() {
   const { data, error } = await supabase.from('finals_progress').select(fields);
@@ -17,13 +17,13 @@ export function progressKey(course, version) {
   return `${course}:${version}`;
 }
 
-export async function saveProgress(course, previous, answers) {
+export async function saveProgress(course, previous, attempt) {
   const table = supabase.from('finals_progress');
-  const revision = (previous?.revision ?? 0) + 1;
+  const changes = { ...attempt, revision: (previous?.revision ?? 0) + 1 };
   const query = previous
-    ? table.update({ answers, revision }).eq('course', course.slug)
+    ? table.update(changes).eq('course', course.slug)
       .eq('bank_version', course.version).eq('revision', previous.revision)
-    : table.insert({ course: course.slug, bank_version: course.version, answers, revision });
+    : table.insert({ course: course.slug, bank_version: course.version, ...changes });
   const { data, error } = await query.select(fields).maybeSingle();
   if (error && error.code !== '23505') throw error;
   return data;

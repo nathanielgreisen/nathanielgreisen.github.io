@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { loadProgress, progressKey, saveProgress, supabase } from './backend';
+import { choiceLetters, choiceOrder, orderedQuestions, relabelExplanation, shuffleChoices, shuffleQuestions } from './quiz-order';
 import { answeredCount, courses } from './courses';
 import './style.css';
 
@@ -106,12 +107,25 @@ function Courses({ progress, signOut, signingOut, error }) {
   );
 }
 
+function QuestionFigure({ figure }) {
+  return <img className="quiz-figure" src={figure.image} alt={figure.alt} />;
+}
+
+function AnswerContent({ answer, code }) {
+  if (typeof answer !== 'string') return <QuestionFigure figure={answer} />;
+  if (code) return <code className="answer-code">{answer}</code>;
+  return <span>{answer}</span>;
+}
+
 function Quiz({ course, record, onSave, onConflict }) {
   const answers = record?.answers ?? {};
-  const { questions } = course;
+  // An attempt saved before question shuffling was introduced follows the source order.
+  const [sequence, setSequence] = useState(() => record ? record.question_order : shuffleQuestions(course));
+  const questions = orderedQuestions(course, sequence);
   const firstUnanswered = questions.findIndex(question => !Object.hasOwn(answers, question.id));
   const [index, setIndex] = useState(firstUnanswered);
   const [choice, setChoice] = useState(null);
+  const [orders, setOrders] = useState(() => record?.choice_order ?? shuffleChoices(course));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [conflict, setConflict] = useState(false);
@@ -119,6 +133,7 @@ function Quiz({ course, record, onSave, onConflict }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const heading = useRef(null);
   const question = questions[index];
+  const order = question ? choiceOrder(question, orders?.[question.id]) : [];
   const submitted = question ? answers[question.id] : undefined;
   const complete = index < 0;
   const count = answeredCount(course, answers);
@@ -126,11 +141,11 @@ function Quiz({ course, record, onSave, onConflict }) {
 
   useEffect(() => { heading.current?.focus(); }, [index]);
 
-  async function save(nextAnswers) {
+  async function save(attempt) {
     setSaving(true);
     setError('');
     try {
-      const row = await saveProgress(course, record, nextAnswers);
+      const row = await saveProgress(course, record, attempt);
       if (!row) {
         setConflict(true);
         setError('Progress changed in another tab or device. Reload to continue.');
@@ -147,7 +162,11 @@ function Quiz({ course, record, onSave, onConflict }) {
   }
 
   async function restart() {
-    if (await save({})) {
+    const nextOrders = shuffleChoices(course, orders);
+    const nextSequence = shuffleQuestions(course, sequence);
+    if (await save({ answers: {}, choice_order: nextOrders, question_order: nextSequence })) {
+      setOrders(nextOrders);
+      setSequence(nextSequence);
       setConfirmReset(false);
       setReviewing(false);
       setChoice(null);
@@ -194,44 +213,68 @@ function Quiz({ course, record, onSave, onConflict }) {
               )}
               {reviewing && (
                 <ol className="review">
-                  {questions.map(item => (
-                    <li key={item.id}>
-                      <h3>{item.prompt}</h3>
-                      <p>Your answer: {item.choices[answers[item.id]]}</p>
-                      {answers[item.id] !== item.correct && <p>Correct answer: {item.choices[item.correct]}</p>}
-                      <p>{item.explanation}</p>
-                    </li>
-                  ))}
+                  {questions.map(item => {
+                    const userAnswer = answers[item.id];
+                    const itemOrder = choiceOrder(item, orders?.[item.id]);
+                    return (
+                      <li key={item.id}>
+                        <h3>{item.prompt}</h3>
+                        <div className="review-answer">
+                          <p>Your answer</p>
+                          <AnswerContent answer={item.choices[userAnswer]} code={item.codeChoices} />
+                        </div>
+                        {userAnswer !== item.correct && (
+                          <div className="review-answer">
+                            <p>Correct answer</p>
+                            <AnswerContent answer={item.choices[item.correct]} code={item.codeChoices} />
+                          </div>
+                        )}
+                        <p className="explanation">{relabelExplanation(item.explanation, itemOrder)}</p>
+                      </li>
+                    );
+                  })}
                 </ol>
               )}
             </>
           ) : (
             <>
-              <p className="step">Question {index + 1} of {questions.length}</p>
+              {course.conventions && (
+                <details className="quiz-conventions">
+                  <summary>Conventions</summary>
+                  <p>{course.conventions}</p>
+                </details>
+              )}
+              <p className="step">Question {index + 1} of {questions.length}{question.topic && ` · ${question.topic}`}</p>
               <h2 id="prompt" ref={heading} tabIndex={-1}>{question.prompt}</h2>
+              {question.figure && <QuestionFigure figure={question.figure} />}
+              {question.code && <pre className="question-code"><code>{question.code}</code></pre>}
               <fieldset className="choices" aria-labelledby="prompt" disabled={saving || submitted !== undefined || conflict}>
-                {question.choices.map((option, number) => {
+                {order.map((number, position) => {
                   const checked = (submitted ?? choice) === number;
                   const result = submitted === undefined ? undefined
                     : number === question.correct ? 'correct' : checked ? 'incorrect' : undefined;
                   return (
-                    <label className="choice" key={option} data-result={result}>
+                    <label className="choice" key={number} data-result={result}>
                       <input type="radio" name="choice" value={number} checked={checked} onChange={() => setChoice(number)} />
-                      <span>{option}</span>
+                      <span className="choice-letter">{choiceLetters[position]}.</span>
+                      <AnswerContent answer={question.choices[number]} code={question.codeChoices} />
                       {result && <span className="choice-result">{result === 'correct' ? 'Correct' : 'Incorrect'}</span>}
                     </label>
                   );
                 })}
               </fieldset>
               {submitted !== undefined && (
-                <div className="feedback" role="status">
-                  <strong>{submitted === question.correct ? 'Correct.' : 'Incorrect.'}</strong> {question.explanation}
+                <div className="feedback explanation" role="status">
+                  <strong>{submitted === question.correct ? 'Correct' : 'Incorrect'}. Answer {choiceLetters[order.indexOf(question.correct)]}.</strong>{' '}
+                  {relabelExplanation(question.explanation, order)}
                 </div>
               )}
               <div className="quiz-actions">
                 {submitted === undefined ? (
                   <button className="primary" disabled={choice === null || saving || conflict}
-                    onClick={() => save({ ...answers, [question.id]: choice })}>{saving ? 'Saving…' : 'Check answer'}</button>
+                    onClick={() => save({
+                      answers: { ...answers, [question.id]: choice }, choice_order: orders, question_order: sequence,
+                    })}>{saving ? 'Saving…' : 'Check answer'}</button>
                 ) : (
                   <button className="primary" onClick={advance}>{index + 1 === questions.length ? 'View results' : 'Next question'}</button>
                 )}
