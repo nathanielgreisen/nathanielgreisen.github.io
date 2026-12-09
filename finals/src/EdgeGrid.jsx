@@ -1,30 +1,33 @@
 import { useEffect, useRef } from 'react';
 
-const spacing = 17;
-const squareSize = 11;
-const pointerReach = 47;
-const foldDuration = 180;
+const squareSize = 13;
+const pointerReach = 53;
+const foldDuration = 260;
+const maxDepthVariation = 1.2;
 
 function distanceToEdge(x, y, width, height) {
   return Math.min(x, y, width - x, height - y);
 }
 
 function makeSquares(width, height, depth) {
-  const columns = Math.floor(width / spacing);
-  const rows = Math.floor(height / spacing);
-  const firstX = (width - (columns - 1) * spacing) / 2;
-  const firstY = (height - (rows - 1) * spacing) / 2;
+  const columns = Math.ceil(width / squareSize);
+  const rows = Math.ceil(height / squareSize);
+  const firstX = (width - (columns - 1) * squareSize) / 2;
+  const firstY = (height - (rows - 1) * squareSize) / 2;
   const squares = new Map();
   const tileKey = (column, row) => `${column},${row}`;
 
   for (let row = 0; row < rows; row += 1) {
     for (let column = 0; column < columns; column += 1) {
-      const x = firstX + column * spacing;
-      const y = firstY + row * spacing;
+      const x = firstX + column * squareSize;
+      const y = firstY + row * squareSize;
       const distance = distanceToEdge(x, y, width, height);
-      if (distance >= depth) continue;
+      // Broad, overlapping waves vary the fade without moving the straight grid lines.
+      const fadeDepth = depth * (1 + 0.12 * Math.sin(x / 110 + y / 160) + 0.08 * Math.cos(x / 76 - y / 136));
+      if (distance >= fadeDepth) continue;
+      const fade = (1 - distance / fadeDepth) ** 1.7;
       squares.set(tileKey(column, row), {
-        x, y, column, row, opacity: 0.28 * (1 - distance / depth) ** 1.7,
+        x, y, column, row, fade,
         amount: 0, hinge: null,
       });
     }
@@ -78,11 +81,12 @@ export function EdgeGrid() {
       let moving = false;
       context.clearRect(0, 0, width, height);
       context.strokeStyle = '#a6a8a7';
+      context.fillStyle = '#a6a8a7';
       context.lineWidth = 1;
 
       for (const square of squares) {
         const distance = pointer ? Math.hypot(square.x - pointer.x, square.y - pointer.y) : Infinity;
-        const aim = Math.max(0, Math.min(1, (pointerReach - distance) / 23));
+        const aim = Math.max(0, Math.min(1, (pointerReach - distance) / 24));
         if (aim > 0 && !square.hinge) square.hinge = foldAwayFrom(square, pointer);
 
         const target = square.hinge ? aim : 0;
@@ -91,16 +95,24 @@ export function EdgeGrid() {
         moving ||= square.amount !== target;
         if (square.amount === 0) square.hinge = null;
 
-        const { x, y, hinge, opacity, amount } = square;
+        const { x, y, hinge, fade, amount } = square;
         const eased = amount * amount * (3 - 2 * amount);
-        const projection = Math.cos(eased * Math.PI);
+        const angle = eased * Math.PI;
+        const projection = Math.cos(angle);
         const slide = (1 - projection) / 2;
         const shiftX = hinge ? hinge.x - x : 0;
         const shiftY = hinge ? hinge.y - y : 0;
         const drawnWidth = shiftX ? Math.max(0.5, squareSize * Math.abs(projection)) : squareSize;
         const drawnHeight = shiftY ? Math.max(0.5, squareSize * Math.abs(projection)) : squareSize;
-        context.globalAlpha = opacity * (1 - 0.86 * eased);
-        context.strokeRect(x + shiftX * slide - drawnWidth / 2, y + shiftY * slide - drawnHeight / 2, drawnWidth, drawnHeight);
+        const left = x + shiftX * slide - drawnWidth / 2;
+        const top = y + shiftY * slide - drawnHeight / 2;
+        const lift = Math.sin(angle);
+        if (amount > 0 && amount < 1) {
+          context.globalAlpha = fade * 0.12 * lift;
+          context.fillRect(left, top, drawnWidth, drawnHeight);
+        }
+        context.globalAlpha = fade * (0.19 * (1 - 0.84 * eased) + 0.16 * lift);
+        context.strokeRect(left, top, drawnWidth, drawnHeight);
       }
 
       context.globalAlpha = 1;
@@ -112,7 +124,7 @@ export function EdgeGrid() {
       const bounds = canvas.getBoundingClientRect();
       width = bounds.width;
       height = bounds.height;
-      depth = Math.min(112, 0.19 * Math.min(width, height));
+      depth = Math.min(106, 0.18 * Math.min(width, height));
       const scale = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
@@ -130,7 +142,7 @@ export function EdgeGrid() {
     function move(event) {
       if (reducedMotion.matches || event.pointerType === 'touch') return;
       const { clientX: x, clientY: y } = event;
-      if (distanceToEdge(x, y, width, height) >= depth + pointerReach) {
+      if (distanceToEdge(x, y, width, height) >= depth * maxDepthVariation + pointerReach) {
         clearPointer();
         return;
       }
