@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { EdgeGrid } from './EdgeGrid';
 import { loadProgress, progressKey, saveProgress, supabase } from './backend';
 import { choiceLetters, choiceOrder, orderedQuestions, relabelExplanation, shuffleChoices, shuffleQuestions } from './quiz-order';
 import { answeredCount, courses } from './courses';
@@ -390,4 +391,4 @@ function App() {
     : <Access sessionError={sessionError} />;
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(<><EdgeGrid /><App /></>);

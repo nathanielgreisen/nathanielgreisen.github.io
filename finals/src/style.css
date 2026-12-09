@@ -25,7 +25,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, .choice:has(input:fo
 }
 h1, h2, h3, p { margin: 0; }
 
+.edge-grid { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .shell {
+  position: relative;
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
@@ -87,7 +89,7 @@ h1 { font-size: clamp(1.65rem, 5vw, 2.3rem); font-weight: 650; letter-spacing: -
   text-decoration: none;
 }
 .text-button:hover { color: #c0e3cd; text-decoration: underline; text-underline-offset: 4px; }
-.shell--courses { position: relative; padding-block: 65px; }
+.shell--courses { padding-block: 65px; }
 .courses { width: min(100%, 678px); }
 .sign-out {
   position: absolute;
