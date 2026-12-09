@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { EdgeGrid } from './EdgeGrid';
 import { QuestionScripture } from './QuestionScripture';
 import { loadProgress, progressKey, saveProgress, supabase } from './backend';
-import { choiceLetters, choiceOrder, orderedQuestions, relabelExplanation, shuffleChoices, shuffleQuestions } from './quiz-order';
+import { choiceLetters, choiceOrder, orderedQuestions, relabelExplanation, shuffleChoices } from './quiz-order';
+import { createRound, needsPractice, openRound, retryRound, roundQuestions } from './study';
 import { answeredCount, courses } from './courses';
 import './style.css';
 
@@ -68,8 +69,13 @@ function Access({ sessionError }) {
   );
 }
 
-function currentCourse() {
-  return courses.find(course => location.hash === `#${course.slug}`);
+function currentRoute() {
+  const [slug, mode] = location.hash.slice(1).split('/');
+  return { course: courses.find(course => slug === course.slug), mode: mode === 'retry' ? mode : 'practice' };
+}
+
+function quizLink(course, mode = 'practice') {
+  return `#${course.slug}${mode === 'practice' ? '' : `/${mode}`}`;
 }
 
 function Courses({ progress, signOut, signingOut, error }) {
@@ -119,15 +125,35 @@ function AnswerContent({ answer, code }) {
   return <span><QuizText text={answer} /></span>;
 }
 
-function Quiz({ course, record, onSave, onConflict }) {
-  const answers = record?.answers ?? {};
-  // An attempt saved before question shuffling was introduced follows the source order.
-  const [sequence, setSequence] = useState(() => record ? record.question_order : shuffleQuestions(course));
-  const questions = orderedQuestions(course, sequence);
+function practiceRound(course, record) {
+  // Older active attempts may have answers and no saved question order.
+  return record && (record.question_order || record.choice_order || Object.keys(record.answers).length)
+    ? { ...record, choice_order: record.choice_order ?? shuffleChoices(course.questions) }
+    : createRound(course, course.questions);
+}
+
+function Quiz({ course, mode, record, onSave, onConflict }) {
+  const practice = mode === 'practice';
+  const study = record?.study ?? {};
+  const [initialRound] = useState(() => practice
+    ? practiceRound(course, record) : study.retry ?? retryRound(course, record));
+  const attempt = practice
+    ? {
+        answers: record?.answers ?? initialRound.answers,
+        question_order: record?.question_order ?? initialRound.question_order,
+        choice_order: record?.choice_order ?? initialRound.choice_order,
+      }
+    : study.retry ?? initialRound;
+  const answers = attempt?.answers ?? {};
+  const guesses = (practice ? study.guesses : attempt?.guesses) ?? {};
+  const orders = attempt?.choice_order;
+  const questions = practice
+    ? orderedQuestions(course, attempt.question_order)
+    : roundQuestions(course, attempt);
   const firstUnanswered = questions.findIndex(question => !Object.hasOwn(answers, question.id));
   const [index, setIndex] = useState(firstUnanswered);
   const [choice, setChoice] = useState(null);
-  const [orders, setOrders] = useState(() => record?.choice_order ?? shuffleChoices(course));
+  const [guessed, setGuessed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [conflict, setConflict] = useState(false);
@@ -138,8 +164,9 @@ function Quiz({ course, record, onSave, onConflict }) {
   const order = question ? choiceOrder(question, orders?.[question.id]) : [];
   const submitted = question ? answers[question.id] : undefined;
   const complete = index < 0;
-  const count = answeredCount(course, answers);
+  const count = questions.filter(item => Object.hasOwn(answers, item.id)).length;
   const score = questions.filter(item => answers[item.id] === item.correct).length;
+  const retryTargets = complete ? needsPractice(questions, answers, guesses) : [];
 
   useEffect(() => { heading.current?.focus(); }, [index]);
 
@@ -163,21 +190,32 @@ function Quiz({ course, record, onSave, onConflict }) {
     }
   }
 
+  async function submitAnswer() {
+    const nextAnswers = { ...answers, [question.id]: choice };
+    const nextGuesses = guessed ? { ...guesses, [question.id]: true } : guesses;
+    const updated = { answers: nextAnswers, choice_order: orders, question_order: attempt.question_order };
+    await save(practice
+      ? { ...updated, study: { ...study, guesses: nextGuesses } }
+      : { study: { ...study, [mode]: { ...updated, guesses: nextGuesses } } });
+  }
+
   async function restart() {
-    const nextOrders = shuffleChoices(course, orders);
-    const nextSequence = shuffleQuestions(course, sequence);
-    if (await save({ answers: {}, choice_order: nextOrders, question_order: nextSequence })) {
-      setOrders(nextOrders);
-      setSequence(nextSequence);
+    const next = createRound(course, practice ? course.questions : retryTargets, attempt);
+    const payload = practice
+      ? { ...next, study: { ...study, guesses: {}, retry: null } }
+      : { study: { ...study, [mode]: next } };
+    if (await save(payload)) {
       setConfirmReset(false);
       setReviewing(false);
       setChoice(null);
+      setGuessed(false);
       setIndex(0);
     }
   }
 
   function advance() {
     setChoice(null);
+    setGuessed(false);
     setIndex(index + 1 === questions.length ? -1 : index + 1);
   }
 
@@ -185,28 +223,41 @@ function Quiz({ course, record, onSave, onConflict }) {
     <main className="shell shell--quiz">
       <section className="quiz" aria-label={course.title}>
         <header className="quiz-header">
-          <a href="#" className="text-button">All courses</a>
+          <a href={practice ? "#" : quizLink(course)} className="text-button">{practice ? "All courses" : "Full quiz"}</a>
           <span className="course-code">{course.code}</span>
         </header>
         <div className="panel quiz-panel">
           <header className="quiz-course">
             <h1>{course.title}</h1>
-            <span>{count} / {questions.length} answered</span>
+            {!practice && <p className="quiz-mode">Retry missed &amp; guessed</p>}
+            {questions.length > 0 && <span>{count} / {questions.length} answered</span>}
           </header>
-          <progress aria-label="Questions answered" value={count} max={questions.length} />
-          {complete ? (
+          {questions.length > 0 && <progress aria-label="Questions answered" value={count} max={questions.length} />}
+          {!questions.length ? (
+            <p className="score">No missed or guessed questions to retry.</p>
+          ) : complete ? (
             <>
-              <h2 ref={heading} tabIndex={-1}>Quiz complete</h2>
+              <h2 ref={heading} tabIndex={-1}>{practice ? "Quiz complete" : "Retry complete"}</h2>
               <p className="score">{score} / {questions.length} correct</p>
               <div className="quiz-actions">
                 <button className="secondary" aria-expanded={reviewing} onClick={() => setReviewing(!reviewing)}>
                   {reviewing ? 'Hide answers' : 'Review answers'}
                 </button>
-                <button className="primary" onClick={() => setConfirmReset(true)} disabled={confirmReset || conflict}>Restart quiz</button>
+                {practice && (retryTargets.length > 0 || study.retry) && (
+                  <a className="primary action-link" href={quizLink(course, 'retry')}>
+                    {study.retry
+                      ? openRound(study.retry) ? 'Resume retry' : 'Retry results'
+                      : `Retry missed & guessed (${retryTargets.length})`}
+                  </a>
+                )}
+                {practice && <button className="secondary" onClick={() => setConfirmReset(true)}
+                  disabled={confirmReset || conflict}>Restart quiz</button>}
+                {!practice && retryTargets.length > 0 && <button className="primary" onClick={restart}
+                  disabled={saving || conflict}>{saving ? 'Saving…' : `Retry remaining (${retryTargets.length})`}</button>}
               </div>
               {confirmReset && (
                 <div className="reset" role="group" aria-label="Restart confirmation">
-                  <p>Clear your answers for this course and start again?</p>
+                  <p>Clear your full quiz answers and retry round?</p>
                   <div className="quiz-actions">
                     <button className="secondary" disabled={saving} onClick={() => setConfirmReset(false)}>Cancel</button>
                     <button className="primary" disabled={saving || conflict} onClick={restart}>{saving ? 'Saving…' : 'Clear answers'}</button>
@@ -223,7 +274,7 @@ function Quiz({ course, record, onSave, onConflict }) {
                         <h3><QuizText text={item.prompt} /></h3>
                         {course.scriptureAttribution && <QuestionScripture question={item} attribution={course.scriptureAttribution} />}
                         <div className="review-answer">
-                          <p>Your answer</p>
+                          <p>{guesses[item.id] ? "Your answer · Guessed" : "Your answer"}</p>
                           <AnswerContent answer={item.choices[userAnswer]} code={item.codeChoices} />
                         </div>
                         {userAnswer !== item.correct && (
@@ -275,10 +326,15 @@ function Quiz({ course, record, onSave, onConflict }) {
               )}
               <div className="quiz-actions">
                 {submitted === undefined ? (
-                  <button className="primary" disabled={choice === null || saving || conflict}
-                    onClick={() => save({
-                      answers: { ...answers, [question.id]: choice }, choice_order: orders, question_order: sequence,
-                    })}>{saving ? 'Saving…' : 'Check answer'}</button>
+                  <>
+                    <button className="primary" disabled={choice === null || saving || conflict}
+                      onClick={submitAnswer}>{saving ? 'Saving…' : 'Check answer'}</button>
+                    <label className="guess-option">
+                      <input type="checkbox" checked={guessed} disabled={saving || conflict}
+                        onChange={event => setGuessed(event.target.checked)} />
+                      I guessed
+                    </label>
+                  </>
                 ) : (
                   <button className="primary" onClick={advance}>{index + 1 === questions.length ? 'View results' : 'Next question'}</button>
                 )}
@@ -294,7 +350,7 @@ function Quiz({ course, record, onSave, onConflict }) {
 }
 
 function Study({ signOut }) {
-  const [course, setCourse] = useState(currentCourse);
+  const [{ course, mode }, setRoute] = useState(currentRoute);
   const [progress, setProgress] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -303,7 +359,7 @@ function Study({ signOut }) {
   const [signOutError, setSignOutError] = useState('');
 
   useEffect(() => {
-    const update = () => setCourse(currentCourse());
+    const update = () => setRoute(currentRoute());
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
@@ -353,7 +409,7 @@ function Study({ signOut }) {
   if (!course) return <Courses progress={progress} signOut={leave} signingOut={signingOut} error={signOutError} />;
 
   const key = progressKey(course.slug, course.version);
-  return <Quiz key={key} course={course} record={progress[key]} onConflict={reload}
+  return <Quiz key={`${key}:${mode}`} course={course} mode={mode} record={progress[key]} onConflict={reload}
     onSave={row => setProgress(previous => ({ ...previous, [key]: row }))} />;
 }
 

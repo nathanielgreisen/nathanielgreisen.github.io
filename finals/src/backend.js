@@ -5,7 +5,7 @@ const url = import.meta.env.VITE_FINALS_SUPABASE_URL || 'https://mydincmjmdzemyw
 const key = import.meta.env.VITE_FINALS_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_Ufp2dBYLPIrXOQSDAxdv8A_cqsTHckD';
 export const supabase = createClient(url, key);
 
-const fields = 'course, bank_version, answers, choice_order, question_order, revision';
+const fields = 'course, bank_version, answers, choice_order, question_order, study, revision';
 
 export async function loadProgress() {
   const { data, error } = await supabase.from('finals_progress').select(fields);

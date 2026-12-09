@@ -24,6 +24,11 @@ export function orderedQuestions(course, savedOrder) {
   return restoreOrder([...questions.keys()], savedOrder).map(id => questions.get(id));
 }
 
+export function questionsById(course, ids) {
+  const questions = new Map(course.questions.map(question => [question.id, question]));
+  return ids.map(id => questions.get(id)).filter(Boolean);
+}
+
 export function shuffleQuestions(course, previousOrder) {
   if (!course.shuffleQuestions) return null;
 
@@ -37,10 +42,8 @@ export function shuffleQuestions(course, previousOrder) {
   return next;
 }
 
-export function shuffleChoices(course, previousOrders) {
-  if (!course.shuffleChoices) return null;
-
-  return Object.fromEntries(course.questions.map(question => {
+export function shuffleChoices(questions, previousOrders) {
+  return Object.fromEntries(questions.map(question => {
     const lastOrder = choiceOrder(question, previousOrders?.[question.id]);
     const lastCorrectPosition = lastOrder.indexOf(question.correct);
     const otherChoices = shuffle(lastOrder.filter(index => index !== question.correct));

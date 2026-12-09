@@ -234,3 +234,18 @@ h2 + .quiz-figure { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; transform: none !important; }
 }
+
+.action-link { display: inline-flex; align-items: center; text-decoration: none; }
+.action-link:hover { border-color: #5a936c; }
+.quiz-mode { width: 100%; color: var(--green); font-size: 0.875rem; order: 1; }
+.guess-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.guess-option input { width: 1rem; height: 1rem; margin: 0; accent-color: #6ba680; }
