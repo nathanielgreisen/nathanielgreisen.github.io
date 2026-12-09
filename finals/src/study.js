@@ -37,8 +37,8 @@ export function mockRound(course, record) {
   };
 }
 
-export function roundQuestions(course, round) {
-  return questionsById(course, round?.question_order ?? []);
+export function roundQuestions(course, sequence) {
+  return questionsById(course, sequence ?? []);
 }
 
 function reviewEntry(record, question) {

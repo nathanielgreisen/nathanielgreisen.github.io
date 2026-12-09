@@ -11,7 +11,6 @@ function practiceCourse(code, title, version, questions, details) {
     version,
     slug: code.toLowerCase(),
     questions,
-    shuffleChoices: true,
     shuffleQuestions: true,
     ...details,
   };
