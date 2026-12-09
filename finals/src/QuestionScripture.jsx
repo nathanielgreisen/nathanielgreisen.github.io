@@ -33,7 +33,7 @@ export function QuestionScripture({ question, attribution }) {
                 ))}
               </div>
             )}
-            <iframe className="scripture-frame" src={urls.embed} title={`${reference} (ESV)`}
+            <iframe className="scripture-frame" src={urls.embed} aria-label={`${reference} (ESV)`}
               referrerPolicy="no-referrer" sandbox="allow-scripts" />
             <a className="scripture-source" href={urls.source} target="_blank" rel="noreferrer">Open on ESV.org</a>
           </div>

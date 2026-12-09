@@ -164,7 +164,16 @@ h1 { font-size: clamp(1.65rem, 5vw, 2.3rem); font-weight: 650; letter-spacing: -
 .scripture-passage-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .scripture-passage-list button { min-height: 36px; padding: 6px 10px; }
 .scripture-passage-list [aria-pressed="true"] { border-color: var(--strong-outline); color: var(--green); }
-.scripture-frame { display: block; width: 100%; height: min(55svh, 360px); min-height: 190px; border: 1px solid var(--outline); border-radius: 6px; background: #101411; }
+.scripture-frame {
+  display: block;
+  width: 100%;
+  /* Crossway lays out the reader in a 200px widget and scrolls the passage internally. */
+  height: 202px;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  color-scheme: dark;
+  background: #101411;
+}
 .scripture-source { width: fit-content; color: var(--muted); font-size: 0.8125rem; }
 .boolean-negation { position: relative; display: inline-block; line-height: 1.1; }
 .boolean-negation::before {
