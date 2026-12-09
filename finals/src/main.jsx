@@ -5,10 +5,6 @@ import { choiceLetters, choiceOrder, orderedQuestions, relabelExplanation, shuff
 import { answeredCount, courses } from './courses';
 import './style.css';
 
-function AccessMark() {
-  return <div className="access-mark" aria-hidden="true"><span /></div>;
-}
-
 function Access({ sessionError }) {
   const [creating, setCreating] = useState(false);
   const [pending, setPending] = useState(false);
@@ -49,30 +45,23 @@ function Access({ sessionError }) {
 
   return (
     <main className="shell shell--access">
-      <section className="panel access" aria-labelledby="access-title">
-        <AccessMark />
-        <h1 id="access-title">Finals</h1>
-        <h2>{creating ? 'Create account' : 'Sign in'}</h2>
-        <form ref={formRef} onSubmit={submit}>
-          <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" autoComplete="username" maxLength={254} required />
-          <label htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" required
-            minLength={creating ? 8 : undefined} autoComplete={creating ? 'new-password' : 'current-password'}
-            aria-describedby={creating ? 'password-hint' : undefined} />
-          {creating && <p className="hint" id="password-hint">At least 8 characters.</p>}
-          {(error || sessionError) && (
-            <p className="message" role="alert">{error || sessionError}</p>
-          )}
-          {notice && <p className="message" role="status">{notice}</p>}
+      <form className="access" aria-label={creating ? 'Create an account' : 'Sign in'} ref={formRef} onSubmit={submit}>
+        <label className="visually-hidden" htmlFor="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="Email" autoComplete="username" maxLength={254} required />
+        <label className="visually-hidden" htmlFor="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Password" required
+          minLength={creating ? 8 : undefined} autoComplete={creating ? 'new-password' : 'current-password'} />
+        {(error || sessionError) && <p className="message" role="alert">{error || sessionError}</p>}
+        {notice && <p className="message" role="status">{notice}</p>}
+        <div className="access-actions">
           <button className="primary" type="submit" disabled={pending}>
             {pending ? 'Please wait…' : creating ? 'Create account' : 'Sign in'}
           </button>
-        </form>
-        <button className="text-button switch" type="button" onClick={changeMode} disabled={pending}>
-          {creating ? 'Back to sign in' : 'Create an account'}
-        </button>
-      </section>
+          <button className="text-button" type="button" onClick={changeMode} disabled={pending}>
+            {creating ? 'Back to sign in' : 'Create account'}
+          </button>
+        </div>
+      </form>
     </main>
   );
 }
@@ -83,12 +72,8 @@ function currentCourse() {
 
 function Courses({ progress, signOut, signingOut, error }) {
   return (
-    <main className="shell">
-      <section className="courses" aria-labelledby="courses-title">
-        <div className="course-heading">
-          <h1 id="courses-title">Select a course</h1>
-          <button className="text-button" onClick={signOut} disabled={signingOut}>Sign out</button>
-        </div>
+    <main className="shell shell--courses">
+      <div className="courses">
         <nav className="course-grid" aria-label="Courses">
           {courses.map(course => {
             const count = answeredCount(course, progress[progressKey(course.slug, course.version)]?.answers);
@@ -102,7 +87,8 @@ function Courses({ progress, signOut, signingOut, error }) {
           })}
         </nav>
         {error && <p className="message" role="alert">{error}</p>}
-      </section>
+      </div>
+      <button className="text-button sign-out" onClick={signOut} disabled={signingOut}>Sign out</button>
     </main>
   );
 }
