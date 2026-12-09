@@ -44,6 +44,7 @@ export const courses = [
     conventions: 'Use zero-based array indices, distinct keys, and tree height measured in edges (empty tree height −1). In pseudocode, = denotes equality in conditions and assignment in updates. Diagrams are not to scale.',
   }),
   practiceCourse('CHST3700', 'The Christian Faith', 2, christianQuestions, {
+    mockSize: 50,
     scriptureAttribution: christianFaith.esv_attribution,
   }),
 ];

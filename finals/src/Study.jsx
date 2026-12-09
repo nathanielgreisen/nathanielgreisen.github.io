@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { QuestionScripture } from './QuestionScripture';
+import { AnswerContent, AnswerReview, QuestionContext, QuizText } from './Question';
+import { MockFinal } from './MockFinal';
+import { ResetPrompt } from './ResetPrompt';
 import { loadProgress, progressKey, saveProgress } from './backend';
 import { choiceLetters, choiceOrder, orderedQuestions, relabelExplanation, shuffleChoices } from './quiz-order';
 import {
-  createRound, dueQuestions, mockRound, needsPractice, openRound, retainSchedule, retryRound, roundQuestions,
-  scheduleAnswer, scheduleMockMisses,
+  completedMock, createRound, dueQuestions, needsPractice, openRound, retainSchedule, retryRound, roundQuestions,
+  scheduleAnswer,
 } from './study';
 import { answeredCount, courses } from './courses';
 
@@ -53,78 +55,6 @@ function Courses({ progress, now, signOut, signingOut, error }) {
   );
 }
 
-function QuestionFigure({ figure, lazy = false }) {
-  return <img className="quiz-figure" src={figure.image} alt={figure.alt} loading={lazy ? 'lazy' : undefined} />;
-}
-
-function QuestionContext({ course, question, lazy }) {
-  return (
-    <>
-      {course.scriptureAttribution && <QuestionScripture question={question} attribution={course.scriptureAttribution} />}
-      {question.figure && <QuestionFigure figure={question.figure} lazy={lazy} />}
-      {question.code && <pre className="question-code" tabIndex={0}><code>{question.code}</code></pre>}
-    </>
-  );
-}
-
-function QuizText({ text }) {
-  // Draw each combining macron over its own glyph to keep adjacent negations distinct.
-  return text.split(/([a-zA-Z]\u0304)/).map((part, index) => {
-    if (index % 2 === 0) return part;
-    const letter = part[0];
-    return (
-      <span key={index} className="boolean-negation">
-        <span aria-hidden="true">{letter}</span>
-        <span className="visually-hidden">{` not ${letter} `}</span>
-      </span>
-    );
-  });
-}
-
-function AnswerContent({ answer, code, lazy }) {
-  if (typeof answer !== 'string') return <QuestionFigure figure={answer} lazy={lazy} />;
-  if (code) return <code className="answer-code">{answer}</code>;
-  return <span><QuizText text={answer} /></span>;
-}
-
-function AnswerReview({ course, questions, answers, guesses, orders }) {
-  return (
-    <ol className="review">
-      {questions.map(item => {
-        const answer = answers[item.id];
-        const order = choiceOrder(item, orders?.[item.id]);
-        return (
-          <li key={item.id}>
-            <h3><QuizText text={item.prompt} /></h3>
-            <QuestionContext course={course} question={item} lazy />
-            <div className="review-answer">
-              <p>{answer === item.correct ? 'Correct' : 'Your answer'} · {choiceLetters[order.indexOf(answer)]}{guesses[item.id] ? ' · Guessed' : ''}</p>
-              <AnswerContent answer={item.choices[answer]} code={item.codeChoices} lazy />
-            </div>
-            {answer !== item.correct && (
-              <div className="review-answer">
-                <p>Correct answer · {choiceLetters[order.indexOf(item.correct)]}</p>
-                <AnswerContent answer={item.choices[item.correct]} code={item.codeChoices} lazy />
-              </div>
-            )}
-            {item.explanation && <p className="explanation"><QuizText text={relabelExplanation(item.explanation, order)} /></p>}
-            <details className="review-options">
-              <summary>All choices</summary>
-              <ul>
-                {order.map((number, position) => (
-                  <li key={number}><span className="choice-letter">{choiceLetters[position]}.</span>{' '}
-                    <AnswerContent answer={item.choices[number]} code={item.codeChoices} lazy />
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 function practiceRound(course, record) {
   // Older active attempts may have answers and no saved question order.
   return record && (record.question_order || record.choice_order || Object.keys(record.answers).length)
@@ -136,14 +66,12 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
   const practice = mode === 'practice';
   const retry = mode === 'retry';
   const due = mode === 'due';
-  const mock = mode === 'mock';
   const study = record?.study ?? {};
   const dueTargets = dueQuestions(course, record, now);
   const [initialRound] = useState(() => {
     if (practice) return practiceRound(course, record);
     if (study[mode]) return study[mode];
     if (retry) return retryRound(course, record);
-    if (mock) return mockRound(course, record);
     return dueTargets.length ? createRound(course, dueTargets, record) : null;
   });
   const attempt = practice
@@ -178,13 +106,13 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
   const submitted = question ? answers[question.id] : undefined;
   const complete = index < 0;
   const nextUnanswered = questions.findIndex((item, position) => position > index && !Object.hasOwn(answers, item.id));
-  const showingFeedback = !mock && submitted !== undefined;
+  const showingFeedback = submitted !== undefined;
   const showChoices = !recall || revealed || choice !== null || submitted !== undefined;
   const count = questions.filter(item => Object.hasOwn(answers, item.id)).length;
   const score = complete ? questions.filter(item => answers[item.id] === item.correct).length : 0;
   const retryTargets = complete && (practice || retry) ? needsPractice(questions, answers, guesses) : [];
-  const modeTitle = { retry: 'Retry missed & guessed', due: 'Review due', mock: 'Mock final' };
-  const resultTitle = { practice: 'Quiz complete', retry: 'Retry complete', due: 'Review complete', mock: 'Mock final complete' };
+  const modeTitle = { retry: 'Retry missed & guessed', due: 'Review due' };
+  const resultTitle = { practice: 'Quiz complete', retry: 'Retry complete', due: 'Review complete' };
 
   useEffect(() => { heading.current?.focus(); }, [index]);
   useEffect(() => { if (revealed) firstChoice.current?.focus(); }, [revealed]);
@@ -225,7 +153,7 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
 
   async function restart() {
     const targets = practice ? course.questions : retry ? retryTargets : dueTargets;
-    const next = mock ? mockRound(course, record) : createRound(course, targets, attempt);
+    const next = createRound(course, targets, attempt);
     const payload = practice
       ? { ...next, study: { ...study, schedule: retainSchedule(course, record), guesses: {}, retry: null } }
       : { study: { ...study, [mode]: next } };
@@ -246,19 +174,6 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
     setIndex(next);
   }
 
-  async function moveMock(next) {
-    const finishing = next === questions.length;
-    const changed = choice !== null && choice !== submitted;
-    if (changed || finishing) {
-      const currentAnswers = changed ? { ...answers, [question.id]: choice } : answers;
-      if (finishing && questions.some(item => !Object.hasOwn(currentAnswers, item.id))) return;
-      const schedule = finishing ? scheduleMockMisses(record, questions, currentAnswers, Date.now()) : study.schedule;
-      const saved = await save({ study: { ...study, schedule, mock: { ...attempt, answers: currentAnswers } } });
-      if (!saved) return;
-    }
-    goTo(finishing ? -1 : next);
-  }
-
   return (
     <main className="shell shell--quiz">
       <section className="quiz" aria-label={course.title}>
@@ -266,7 +181,7 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
           <a href={practice ? "#" : quizLink(course, "practice", recall)} className="text-button">{practice ? "All courses" : "Full quiz"}</a>
           <span className="course-code">{course.code}</span>
         </header>
-        {!mock && (!complete || practice) && (
+        {(!complete || practice) && (
           <div className="quiz-tools" role="group" aria-label="Practice tools">
             {practice && (dueTargets.length > 0 || openRound(study.due)) && (
               <a className="text-button" href={quizLink(course, 'due', recall)}>
@@ -275,14 +190,26 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
             )}
             {practice && course.mockSize && (
               <a className="text-button" href={quizLink(course, 'mock')}>
-                {study.mock ? openRound(study.mock) ? 'Resume mock final' : 'Mock final results' : 'Mock final'}
+                {completedMock(course, record) ? 'Mock final results' : 'Mock final'}
               </a>
             )}
+            {practice && count > 0 && <button className="text-button" disabled={saving || conflict}
+              onClick={() => setConfirmReset(true)}>Reset practice</button>}
             <label className="guess-option">
               <input type="checkbox" checked={recall} onChange={event => onRecall(event.target.checked)} />
               Recall mode
             </label>
           </div>
+        )}
+        {confirmReset && (
+          <ResetPrompt
+            message="Clear your practice answers and retry round? Your scheduled reviews and mock result will stay saved."
+            action="Reset practice"
+            saving={saving}
+            disabled={conflict}
+            onCancel={() => setConfirmReset(false)}
+            onConfirm={restart}
+          />
         )}
         <div className="panel quiz-panel">
           <header className="quiz-course">
@@ -314,24 +241,11 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
                       : `Retry missed & guessed (${retryTargets.length})`}
                   </a>
                 )}
-                {practice && <button className="secondary" onClick={() => setConfirmReset(true)}
-                  disabled={confirmReset || conflict}>Restart quiz</button>}
-                {mock && <button className="primary" onClick={() => setConfirmReset(true)}
-                  disabled={confirmReset || conflict}>New mock final</button>}
                 {retry && retryTargets.length > 0 && <button className="primary" onClick={restart}
                   disabled={saving || conflict}>{saving ? 'Saving…' : `Retry remaining (${retryTargets.length})`}</button>}
                 {due && dueTargets.length > 0 && <button className="primary" onClick={restart}
                   disabled={saving || conflict}>{saving ? 'Saving…' : `Review due (${dueTargets.length})`}</button>}
               </div>
-              {confirmReset && (
-                <div className="reset" role="group" aria-label="Restart confirmation">
-                  <p>{mock ? "Replace your previous mock final?" : "Clear your full quiz answers and retry round?"}</p>
-                  <div className="quiz-actions">
-                    <button className="secondary" disabled={saving} onClick={() => setConfirmReset(false)}>Cancel</button>
-                    <button className="primary" disabled={saving || conflict} onClick={restart}>{saving ? 'Saving…' : mock ? 'Start new mock' : 'Clear answers'}</button>
-                  </div>
-                </div>
-              )}
               {reviewing && <AnswerReview course={course} questions={questions} answers={answers} guesses={guesses} orders={orders} />}
             </>
           ) : (
@@ -342,7 +256,7 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
                   <p>{course.conventions}</p>
                 </details>
               )}
-              <p className="step">Question {index + 1} of {questions.length}{!mock && question.topic && ` · ${question.topic}`}</p>
+              <p className="step">Question {index + 1} of {questions.length}{question.topic && ` · ${question.topic}`}</p>
               <h2 id="prompt" ref={heading} tabIndex={-1}><QuizText text={question.prompt} /></h2>
               <QuestionContext key={question.id} course={course} question={question} />
               {showChoices && <fieldset className="choices" aria-labelledby="prompt" disabled={saving || showingFeedback || conflict}>
@@ -368,16 +282,7 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict 
                 </div>
               )}
               <div className="quiz-actions">
-                {mock ? (
-                  <>
-                    {index > 0 && <button className="secondary" disabled={saving || conflict}
-                      onClick={() => moveMock(index - 1)}>Previous question</button>}
-                    <button className="primary" disabled={(choice === null && submitted === undefined) || saving || conflict}
-                      onClick={() => moveMock(index + 1)}>
-                      {saving ? 'Saving…' : index + 1 === questions.length ? 'Finish mock final' : 'Next question'}
-                    </button>
-                  </>
-                ) : !showChoices ? (
+                {!showChoices ? (
                   <button className="primary" onClick={() => setRevealed(true)}>Show choices</button>
                 ) : submitted === undefined ? (
                   <>
@@ -414,10 +319,20 @@ export default function Study({ signOut }) {
   const [now, setNow] = useState(Date.now);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
+  const acceptedHash = useRef(location.hash);
+  const leaveGuard = useRef(null);
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
-    const update = () => { setRoute(currentRoute()); tick(); };
+    const update = () => {
+      if (location.hash !== acceptedHash.current && leaveGuard.current && !leaveGuard.current()) {
+        history.replaceState(history.state, '', acceptedHash.current);
+        return;
+      }
+      acceptedHash.current = location.hash;
+      setRoute(currentRoute());
+      tick();
+    };
     window.addEventListener('hashchange', update);
     window.addEventListener('focus', tick);
     const timer = window.setInterval(tick, 30_000);
@@ -474,10 +389,19 @@ export default function Study({ signOut }) {
 
   function toggleRecall(enabled) {
     history.replaceState(null, '', quizLink(course, mode, enabled));
+    acceptedHash.current = location.hash;
     setRoute(currentRoute());
   }
 
   const key = progressKey(course.slug, course.version);
+  function acceptSaved(row) {
+    setProgress(previous => ({ ...previous, [key]: row }));
+  }
+
+  if (mode === 'mock') {
+    return <MockFinal key={key} course={course} record={progress[key]} leaveGuard={leaveGuard}
+      practiceHref={quizLink(course)} onSave={acceptSaved} />;
+  }
   return <Quiz key={`${key}:${mode}`} course={course} mode={mode} recall={recall} onRecall={toggleRecall} record={progress[key]} now={now} onConflict={reload}
-    onSave={row => setProgress(previous => ({ ...previous, [key]: row }))} />;
+    onSave={acceptSaved} />;
 }

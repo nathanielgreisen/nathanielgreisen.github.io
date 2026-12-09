@@ -265,3 +265,9 @@ h2 + .quiz-figure { margin-top: 14px; }
 .review-options ul li { display: flex; align-items: start; gap: 8px; padding-block: 6px; }
 .review-options .quiz-figure { max-height: 115px; }
 .quiz-tools .guess-option { min-height: 36px; padding-right: 0; }
+
+.quiz-reset { margin-bottom: 10px; }
+.quiz-reset p { color: var(--muted); line-height: 1.5; }
+.quiz-reset .quiz-actions { margin-top: 12px; }
+.mock-overview { margin-top: 18px; }
+.mock-note { margin-top: 10px; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }

@@ -37,6 +37,15 @@ export function mockRound(course, record) {
   };
 }
 
+export function completedMock(course, record) {
+  const mock = record?.study?.mock;
+  const ids = mock?.question_order;
+  return ids?.length === course.mockSize && new Set(ids).size === course.mockSize &&
+    course.questions.filter(question => ids.includes(question.id) &&
+      Number.isInteger(mock.answers[question.id]) && question.choices[mock.answers[question.id]] !== undefined
+    ).length === course.mockSize ? mock : null;
+}
+
 export function roundQuestions(course, sequence) {
   return questionsById(course, sequence ?? []);
 }
