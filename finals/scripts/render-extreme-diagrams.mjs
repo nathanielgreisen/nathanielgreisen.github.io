@@ -1,12 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { extremeDiagramSpecs } from '../src/banks/data-extreme.js';
 
 const directory = new URL('../public/figures/extreme/', import.meta.url);
 mkdirSync(directory, { recursive: true });
 const stroke = '#cee5d6';
-const font = process.argv[2] ?? 'Times-New-Roman';
+const macSerif = '/System/Library/Fonts/Supplemental/Times New Roman.ttf';
+const font = process.argv[2] ?? (existsSync(macSerif) ? macSerif : 'DejaVu-Serif');
 
 for (const [name, { nodes, edges, directed }] of extremeDiagramSpecs) {
   const depth = Math.max(...Object.values(nodes).map(([, y]) => y));
