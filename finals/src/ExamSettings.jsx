@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export function ExamSettings({ recall, onRecall, extraChoice, onExtraChoice, disabled }) {
+export function ExamSettings({ recall, onRecall, extraChoice, onExtraChoice, extremeChallenge, onExtremeChallenge, disabled }) {
   const details = useRef(null);
   const summary = useRef(null);
 
@@ -37,6 +37,16 @@ export function ExamSettings({ recall, onRecall, extraChoice, onExtraChoice, dis
               Show five answer choices
             </label>
             <p id="extra-choice-help">Adds a shuffled choice to unanswered questions and new mock finals.</p>
+          </>
+        )}
+        {onExtremeChallenge && (
+          <>
+            <label className="guess-option">
+              <input type="checkbox" checked={extremeChallenge} disabled={disabled} aria-describedby="extreme-challenge-help"
+                onChange={event => onExtremeChallenge(event.target.checked)} />
+              Extreme Challenge
+            </label>
+            <p id="extreme-challenge-help">AI-generated variants. These are not official questions. Progress is saved separately.</p>
           </>
         )}
       </div>

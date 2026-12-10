@@ -10,7 +10,7 @@ import { completedMock, extraChoiceEnabled, mockRound, roundQuestions, scheduleM
 const leaveMessage = 'Leave this mock final and discard all answers from this attempt?';
 const emptyGuesses = {};
 
-export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, statistics }) {
+export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, statistics, challengeSettings }) {
   const [draft, setDraft] = useState(null);
   const [reviewing, setReviewing] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -121,16 +121,18 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, st
       <section className="quiz" aria-label={course.title}>
         <header className="quiz-header">
           <a href={practiceHref} className="text-button" onClick={back}>Full quiz</a>
-          {draft && <button className="text-button" disabled={saving || confirmReset}
+          {draft && <button className="text-button" disabled={saving || challengeSettings.changing || confirmReset}
             onClick={() => { setConfirmExit(false); setConfirmReset(true); }}>Reset mock final</button>}
           <span className="course-code">{course.code}</span>
         </header>
         {!draft && course.supportsExtraChoice && (
           <div className="quiz-tools">
-            <ExamSettings extraChoice={extraChoiceEnabled(course, record)} disabled={saving}
+            <ExamSettings extraChoice={extraChoiceEnabled(course, record)} disabled={saving || challengeSettings.changing}
+              extremeChallenge={Boolean(course.isExtremeChallenge)} onExtremeChallenge={challengeSettings.change}
               onExtraChoice={enabled => persist(previous => ({ ...previous?.study, extraChoice: enabled }))} />
           </div>
         )}
+        {challengeSettings.error && <p className="message" role="alert">{challengeSettings.error}</p>}
         {confirmReset && (
           <ResetPrompt message={draft ? 'Discard all answers from this mock attempt?' : 'Clear your saved mock result?'}
             action="Reset mock final" saving={saving}
@@ -141,6 +143,7 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, st
             saving={saving} onCancel={() => setConfirmExit(false)} onConfirm={close} />
         )}
         <div className="panel quiz-panel">
+          {course.isExtremeChallenge && <p className="challenge-notice">Extreme Challenge · AI-generated questions</p>}
           {draft ? (
             <MockAttempt course={course} draft={draft} saving={saving} leaveGuard={leaveGuard} onFinish={finish} statistics={statistics}
               onRestore={() => {
@@ -157,19 +160,19 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, st
                 <p className="score">{result ? `${score} / ${course.mockSize} correct` : `${course.mockSize} questions`}</p>
                 <p className="mock-note">Finish in one sitting to get your score. Leaving or reloading discards your current attempt.</p>
                 <div className="quiz-actions">
-                  <button className="primary" disabled={saving || confirmReset} onClick={start}>
+                  <button className="primary" disabled={saving || challengeSettings.changing || confirmReset} onClick={start}>
                     {result ? 'Start new mock final' : 'Start mock final'}
                   </button>
                   {result && <>
                     <button className="secondary" aria-expanded={reviewing} onClick={() => setReviewing(!reviewing)}>
                       {reviewing ? 'Hide answers' : 'Review answers'}
                     </button>
-                    <button className="text-button" disabled={saving || confirmReset} onClick={() => setConfirmReset(true)}>
+                    <button className="text-button" disabled={saving || challengeSettings.changing || confirmReset} onClick={() => setConfirmReset(true)}>
                       Reset mock final
                     </button>
                   </>}
                   {!result && record?.study?.mock && (
-                    <button className="text-button" disabled={saving || confirmReset} onClick={() => setConfirmReset(true)}>
+                    <button className="text-button" disabled={saving || challengeSettings.changing || confirmReset} onClick={() => setConfirmReset(true)}>
                       Reset mock final
                     </button>
                   )}

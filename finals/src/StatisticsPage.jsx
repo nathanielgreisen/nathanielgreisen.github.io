@@ -125,6 +125,7 @@ function QuestionBreakdown({ course, rows }) {
 
 export function StatisticsPage({ statistics, progress, now }) {
   const [filter, setFilter] = useState('all');
+  const [bank, setBank] = useState('');
   const [snapshot, setSnapshot] = useState({ loading: true, rows: [], error: false });
   const [request, setRequest] = useState(0);
   usePageOpening(statistics, undefined, 'statistics');
@@ -139,10 +140,11 @@ export function StatisticsPage({ statistics, progress, now }) {
     return () => { active = false; };
   }, [statistics, request]);
 
-  const course = courses.find(item => item.slug === filter);
+  const official = courses.find(item => item.slug === filter);
+  const course = bank === 'extreme' ? official?.extremeCourse : official;
   const selected = course ? [course] : courses;
-  const rows = useMemo(() => course ? snapshot.rows.filter(row => row.course === course.slug) : snapshot.rows,
-    [course, snapshot.rows]);
+  const rows = useMemo(() => course ? snapshot.rows.filter(row => row.course === course.slug &&
+    (!bank || row.bank_version === course.version)) : snapshot.rows, [bank, course, snapshot.rows]);
   const total = useMemo(() => summarize(rows), [rows]);
   const modes = useMemo(() => formats.map(([mode, label]) => [mode, label, summarize(rows.filter(row => row.mode === mode))]),
     [rows]);
@@ -159,11 +161,20 @@ export function StatisticsPage({ statistics, progress, now }) {
           <header className="stats-section-header">
             <h1>Statistics</h1>
             <label className="stats-sort">Course
-              <select value={filter} onChange={event => setFilter(event.target.value)}>
+              <select value={filter} onChange={event => { setFilter(event.target.value); setBank(''); }}>
                 <option value="all">All courses</option>
                 {courses.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
               </select>
             </label>
+            {official?.extremeCourse && (
+              <label className="stats-sort">Question bank
+                <select value={bank} onChange={event => setBank(event.target.value)}>
+                  <option value="">Both banks</option>
+                  <option value="official">Official</option>
+                  <option value="extreme">Extreme Challenge</option>
+                </select>
+              </label>
+            )}
           </header>
 
           {snapshot.loading && <p className="stats-note" role="status">Loading statistics…</p>}

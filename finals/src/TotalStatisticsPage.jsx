@@ -117,12 +117,15 @@ function Leaderboard({ metric, filters, onClose }) {
 export function TotalStatisticsPage({ statistics }) {
   const [courseSlug, setCourseSlug] = useState('');
   const [mode, setMode] = useState('');
+  const [bank, setBank] = useState('');
   const [question, setQuestion] = useState('');
   const [metric, setMetric] = useState(null);
   const [request, setRequest] = useState(0);
   const [snapshot, setSnapshot] = useState({ status: 'loading' });
   const course = courses.find(item => item.slug === courseSlug);
-  const filters = useMemo(() => ({ course: courseSlug, mode, question, version: course?.version }), [courseSlug, mode, question, course]);
+  const version = bank === 'extreme' ? course?.extremeCourse?.version : bank === 'official' || (question && !course?.extremeCourse)
+    ? course?.version : undefined;
+  const filters = useMemo(() => ({ course: courseSlug, mode, question, version }), [courseSlug, mode, question, version]);
   usePageOpening(statistics, undefined, 'statistics');
 
   useEffect(() => {
@@ -160,6 +163,7 @@ export function TotalStatisticsPage({ statistics }) {
             <label className="stats-sort">Course
               <select value={courseSlug} onChange={event => {
                 setQuestion('');
+                setBank('');
                 changeFilter(setCourseSlug, event.target.value);
               }}>
                 <option value="">All courses</option>
@@ -172,6 +176,15 @@ export function TotalStatisticsPage({ statistics }) {
                 {modes.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </select>
             </label>
+            {course?.extremeCourse && (
+              <label className="stats-sort">Question bank
+                <select value={bank} onChange={event => changeFilter(setBank, event.target.value)}>
+                  <option value="">Both banks</option>
+                  <option value="official">Official</option>
+                  <option value="extreme">Extreme Challenge</option>
+                </select>
+              </label>
+            )}
             {course && (
               <label className="stats-sort">Question
                 <select value={question} onChange={event => changeFilter(setQuestion, event.target.value)}>

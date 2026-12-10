@@ -30,6 +30,11 @@ function quizLink(course, mode = 'practice', recall = false) {
   return `#${course.slug}${mode === 'practice' ? '' : `/${mode}`}${recall ? '?recall' : ''}`;
 }
 
+function activeBank(course, progress) {
+  const official = progress[progressKey(course.slug, course.version)];
+  return official?.study?.extremeChallenge === true && course.extremeCourse ? course.extremeCourse : course;
+}
+
 function Courses({ progress, now, signOut, signingOut, error, statistics }) {
   usePageOpening(statistics, undefined, 'courses');
 
@@ -37,7 +42,8 @@ function Courses({ progress, now, signOut, signingOut, error, statistics }) {
     <main className="shell shell--courses">
       <div className="courses">
         <nav className="course-grid" aria-label="Courses">
-          {courses.map(course => {
+          {courses.map(official => {
+            const course = activeBank(official, progress);
             const record = progress[progressKey(course.slug, course.version)];
             const count = answeredCount(course, record?.answers);
             const dueCount = dueQuestions(course, record, now).length;
@@ -47,6 +53,7 @@ function Courses({ progress, now, signOut, signingOut, error, statistics }) {
                 <a className="course-card-main" href={quizLink(course)}>
                   <span className="course-code">{course.code}</span>
                   <span className="course-title">{course.title}</span>
+                  {course.isExtremeChallenge && <span className="course-count challenge-card-label">Extreme Challenge</span>}
                   <span className="course-count">{count > 0 ? `${count} / ${course.questions.length} answered` : `${course.questions.length} questions`}</span>
                 </a>
                 {(reviewing || dueCount > 0) && (
@@ -73,7 +80,7 @@ function practiceRound(course, record) {
     : createRound(course, course.questions, record);
 }
 
-function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict, statistics }) {
+function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict, statistics, challengeSettings }) {
   const practice = mode === 'practice';
   const retry = mode === 'retry';
   const due = mode === 'due';
@@ -107,6 +114,7 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict,
   const [revealed, setRevealed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const busy = saving || challengeSettings.changing;
   const [conflict, setConflict] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -133,7 +141,7 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict,
   useEffect(() => { if (showingFeedback) nextButton.current?.focus(); }, [showingFeedback]);
 
   async function save(attempt) {
-    if (savingRequest.current || conflict) return false;
+    if (savingRequest.current || challengeSettings.changing || conflict) return false;
     savingRequest.current = true;
     setSaving(true);
     setError('');
@@ -223,11 +231,13 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict,
               {completedMock(course, record) ? 'Mock final results' : 'Mock final'}
             </a>
           )}
-          {practice && count > 0 && <button className="text-button" disabled={saving || conflict}
+          {practice && count > 0 && <button className="text-button" disabled={busy || conflict}
             onClick={() => setConfirmReset(true)}>Reset practice</button>}
-          <ExamSettings recall={recall} onRecall={onRecall} extraChoice={extraChoice} disabled={saving || conflict}
-            onExtraChoice={course.supportsExtraChoice ? changeExtraChoice : undefined} />
+          <ExamSettings recall={recall} onRecall={onRecall} extraChoice={extraChoice} disabled={busy || conflict}
+            onExtraChoice={course.supportsExtraChoice ? changeExtraChoice : undefined}
+            extremeChallenge={Boolean(course.isExtremeChallenge)} onExtremeChallenge={challengeSettings.change} />
         </div>
+        {challengeSettings.error && <p className="message" role="alert">{challengeSettings.error}</p>}
         {confirmReset && (
           <ResetPrompt
             message="Clear your practice answers and retry round? Your scheduled reviews and mock result will stay saved."
@@ -244,11 +254,12 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict,
             {!practice && <p className="quiz-mode">{modeTitle[mode]}</p>}
             {questions.length > 0 && <span>{count} / {questions.length} answered</span>}
           </header>
+          {course.isExtremeChallenge && <p className="challenge-notice">Extreme Challenge · AI-generated questions</p>}
           {questions.length > 0 && <progress aria-label="Questions answered" value={count} max={questions.length} />}
           {!questions.length ? (
             due && dueTargets.length ? (
               <div className="quiz-actions">
-                <button className="primary" onClick={restart} disabled={saving || conflict}>
+                <button className="primary" onClick={restart} disabled={busy || conflict}>
                   {saving ? 'Saving…' : `Review due (${dueTargets.length})`}
                 </button>
               </div>
@@ -269,9 +280,9 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict,
                   </a>
                 )}
                 {retry && retryTargets.length > 0 && <button className="primary" onClick={restart}
-                  disabled={saving || conflict}>{saving ? 'Saving…' : `Retry remaining (${retryTargets.length})`}</button>}
+                  disabled={busy || conflict}>{saving ? 'Saving…' : `Retry remaining (${retryTargets.length})`}</button>}
                 {due && dueTargets.length > 0 && <button className="primary" onClick={restart}
-                  disabled={saving || conflict}>{saving ? 'Saving…' : `Review due (${dueTargets.length})`}</button>}
+                  disabled={busy || conflict}>{saving ? 'Saving…' : `Review due (${dueTargets.length})`}</button>}
               </div>
               {reviewing && <AnswerReview course={course} mode={mode} questions={questions}
                 answers={answers} guesses={guesses} orders={orders} statistics={statistics} />}
@@ -287,7 +298,7 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict,
               <p className="step">Question {index + 1} of {questions.length}{question.topic && ` · ${question.topic}`}</p>
               <h2 id="prompt" ref={heading} tabIndex={-1}><QuizText text={question.prompt} /></h2>
               <QuestionContext key={question.id} course={course} question={question} />
-              {showChoices && <fieldset className="choices" aria-labelledby="prompt" disabled={saving || showingFeedback || conflict}>
+              {showChoices && <fieldset className="choices" aria-labelledby="prompt" disabled={busy || showingFeedback || conflict}>
                 {order.map((number, position) => {
                   const checked = (choice ?? submitted) === number;
                   const result = !showingFeedback ? undefined
@@ -317,10 +328,10 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict,
                   }}>Show choices</button>
                 ) : submitted === undefined ? (
                   <>
-                    <button className="primary" disabled={!order.includes(choice) || saving || conflict}
+                    <button className="primary" disabled={!order.includes(choice) || busy || conflict}
                       onClick={submitAnswer}>{saving ? 'Saving…' : 'Check answer'}</button>
                     <label className="guess-option">
-                      <input type="checkbox" checked={guessed} disabled={saving || conflict}
+                      <input type="checkbox" checked={guessed} disabled={busy || conflict}
                         onChange={event => setGuessed(event.target.checked)} />
                       I guessed
                     </label>
@@ -355,7 +366,7 @@ function StudyPages({ session, signOut }) {
   const [statistics] = useState(() => createStatistics(session.user.id));
   useEffect(() => { statistics.setAccessToken(session.access_token); }, [statistics, session.access_token]);
   useEffect(() => statistics.activate(), [statistics]);
-  const [{ course, mode, recall }, setRoute] = useState(currentRoute);
+  const [{ course: official, mode, recall }, setRoute] = useState(currentRoute);
   const [progress, setProgress] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -365,6 +376,9 @@ function StudyPages({ session, signOut }) {
   const [signOutError, setSignOutError] = useState('');
   const acceptedHash = useRef(location.hash);
   const leaveGuard = useRef(null);
+  const [changingChallenge, setChangingChallenge] = useState(false);
+  const [challengeError, setChallengeError] = useState('');
+  const challengeRequest = useRef(false);
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -375,6 +389,7 @@ function StudyPages({ session, signOut }) {
       }
       acceptedHash.current = location.hash;
       setRoute(currentRoute());
+      setChallengeError('');
       tick();
     };
     window.addEventListener('hashchange', update);
@@ -432,8 +447,49 @@ function StudyPages({ session, signOut }) {
   }
   if (mode === 'statistics') return <StatisticsPage statistics={statistics} progress={progress} now={now} />;
   if (mode === 'total-statistics') return <TotalStatisticsPage statistics={statistics} />;
-  if (!course) return <Courses progress={progress} now={now} signOut={leave} signingOut={signingOut}
+  if (!official) return <Courses progress={progress} now={now} signOut={leave} signingOut={signingOut}
     error={signOutError} statistics={statistics} />;
+
+  const course = activeBank(official, progress);
+  const officialKey = progressKey(official.slug, official.version);
+
+  async function changeChallenge(enabled) {
+    if (challengeRequest.current) return;
+    challengeRequest.current = true;
+    setChangingChallenge(true);
+    setChallengeError('');
+    try {
+      let previous = progress[officialKey];
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const row = await saveProgress(official, previous, { study: { ...previous?.study, extremeChallenge: enabled } });
+        if (row) {
+          setProgress(current => ({ ...current, [officialKey]: row }));
+          const currentRouteState = currentRoute();
+          if ((mode === 'retry' || mode === 'due') &&
+            currentRouteState.course === official && currentRouteState.mode === mode) {
+            const target = quizLink(official, 'practice', recall);
+            history.replaceState(null, '', target);
+            acceptedHash.current = location.hash;
+            setRoute(currentRoute());
+          }
+          return;
+        }
+        const latest = await loadProgress();
+        previous = latest[officialKey];
+      }
+      setChallengeError('Progress changed in another tab. Try switching modes again.');
+    } catch {
+      setChallengeError('Couldn’t switch modes. Try again.');
+    } finally {
+      challengeRequest.current = false;
+      setChangingChallenge(false);
+    }
+  }
+  const challengeSettings = {
+    change: official.extremeCourse ? changeChallenge : undefined,
+    changing: changingChallenge,
+    error: challengeError,
+  };
 
   function toggleRecall(enabled) {
     history.replaceState(null, '', quizLink(course, mode, enabled));
@@ -448,8 +504,8 @@ function StudyPages({ session, signOut }) {
 
   if (mode === 'mock') {
     return <MockFinal key={key} course={course} record={progress[key]} leaveGuard={leaveGuard}
-      practiceHref={quizLink(course)} onSave={acceptSaved} statistics={statistics} />;
+      practiceHref={quizLink(course)} onSave={acceptSaved} statistics={statistics} challengeSettings={challengeSettings} />;
   }
   return <Quiz key={`${key}:${mode}`} course={course} mode={mode} recall={recall} onRecall={toggleRecall} record={progress[key]} now={now} onConflict={reload}
-    onSave={acceptSaved} statistics={statistics} />;
+    onSave={acceptSaved} statistics={statistics} challengeSettings={challengeSettings} />;
 }

@@ -480,3 +480,6 @@ h2 + .quiz-figure { margin-top: 14px; }
 .stats-leaderboard .stats-table th:nth-child(2) { text-align: left; }
 .stats-leaderboard [data-self] { background: #173020; }
 .stats-leaderboard-pages { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
+
+.challenge-notice { margin: 10px 0; color: var(--green); font-size: 0.8125rem; line-height: 1.4; }
+.course-card .challenge-card-label { margin-top: 0; padding-top: 0; color: var(--green); }

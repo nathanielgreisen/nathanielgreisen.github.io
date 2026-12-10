@@ -35,7 +35,8 @@ begin
     from public.finals_statistics s
     where (course_filter is null or s.course = course_filter)
       and (mode_filter is null or s.mode = mode_filter)
-      and (question_filter is null or (s.question_id = question_filter and s.bank_version = version_filter))
+      and (version_filter is null or s.bank_version = version_filter)
+      and (question_filter is null or s.question_id = question_filter)
   ),
   user_activity as (
     select
@@ -60,12 +61,12 @@ begin
     group by user_id
   ),
   latest_progress as (
-    select distinct on (p.user_id, p.course) p.user_id, p.course, p.answers
+    select distinct on (p.user_id, p.course, (p.bank_version >= 1000)) p.user_id, p.course, p.answers
     from public.finals_progress p
     where (course_filter is null or p.course = course_filter)
       and (mode_filter is null or mode_filter = 'practice')
-      and (question_filter is null or p.bank_version = version_filter)
-    order by p.user_id, p.course, p.bank_version desc
+      and (version_filter is null or p.bank_version = version_filter)
+    order by p.user_id, p.course, (p.bank_version >= 1000), p.bank_version desc
   ),
   saved_practice as (
     select p.user_id, count(*) as saved_answers
