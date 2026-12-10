@@ -403,3 +403,27 @@ h2 + .quiz-figure { margin-top: 14px; }
 @media (max-width: 850px) {
   .study-content .shell { padding-inline-end: 44px; }
 }
+
+.notes-panel { overflow-y: auto; }
+.notes-editor { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 8px; }
+.notes-library, .notes-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.notes-library select, .notes-editor input {
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: var(--well);
+  color: inherit;
+  font: inherit;
+  padding: 7px 9px;
+}
+.notes-library select { flex: 1; }
+.notes-library select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.notes-library select:disabled { color: var(--muted); }
+.notes-editor input::placeholder { color: var(--muted); }
+.notes-editor .notes-paper { min-height: 104px; }
+.notes-status, .notes-confirmation p { color: var(--muted); font-size: 0.8125rem; line-height: 1.35; }
+.notes-retry { align-self: flex-start; min-height: 30px; font-size: 0.8125rem; }
+.notes-confirmation { padding: 8px; border: 1px solid var(--outline); border-radius: 6px; }
+.notes-confirmation .notes-actions { margin-top: 6px; }
+.notes-actions button, .notes-library button { min-height: 40px; padding-inline: 10px; }
