@@ -29,7 +29,7 @@ function summarize(rows) {
   return { ...totals, unique: unique.size };
 }
 
-function duration(ms) {
+export function duration(ms) {
   if (ms > 0 && ms < 1000) return '<1s';
   const seconds = Math.floor(ms / 1000);
   const hours = Math.floor(seconds / 3600);
@@ -153,6 +153,7 @@ export function StatisticsPage({ statistics, progress, now }) {
       <section className="statistics" aria-label="Statistics">
         <header className="quiz-header">
           <a href="#" className="text-button">All courses</a>
+          <a href="#total-statistics" className="text-button">Total statistics</a>
         </header>
         <div className="panel stats-panel">
           <header className="stats-section-header">
@@ -195,7 +196,7 @@ export function StatisticsPage({ statistics, progress, now }) {
                 <Metric label="Resets" value={total.resets} />
               </dl>
               <p className="stats-note">{noActivity ? 'Study activity will appear here as you go. ' : ''}
-                Tracking starts with this update. Active time pauses while the tab is hidden or after two minutes idle.
+                Active time pauses while the tab is hidden or after two minutes idle.
               </p>
               <section className="stats-section" aria-labelledby="mode-stats">
                 <h2 id="mode-stats">By study mode</h2>

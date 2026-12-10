@@ -51,3 +51,17 @@ export async function loadStatistics() {
     if (data.length < pageSize) return rows;
   }
 }
+
+export async function loadCommunityStatistics({ course, mode, question, version, metric, offset }, signal) {
+  const query = supabase.rpc('get_finals_community_statistics', {
+    course_filter: course || null,
+    mode_filter: mode || null,
+    question_filter: question || null,
+    version_filter: version ?? null,
+    metric_filter: metric ?? null,
+    page_offset: offset ?? 0,
+  });
+  const { data, error } = await query.abortSignal(signal);
+  if (error) throw error;
+  return data;
+}

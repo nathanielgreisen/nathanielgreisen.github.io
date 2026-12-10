@@ -14,11 +14,13 @@ import { answeredCount, courses } from './courses';
 import { createStatistics } from './statistics';
 import { usePageOpening, useStudyTime } from './study-activity';
 import { StatisticsPage } from './StatisticsPage';
+import { TotalStatisticsPage } from './TotalStatisticsPage';
 
 function currentRoute() {
   const [path, query] = location.hash.slice(1).split('?');
   const [slug, mode] = path.split('/');
   if (slug === 'statistics') return { mode: 'statistics' };
+  if (slug === 'total-statistics') return { mode: 'total-statistics' };
   const course = courses.find(course => slug === course.slug);
   if (mode === 'mock' && course?.mockSize) return { course, mode, recall: false };
   return { course, mode: ['retry', 'due'].includes(mode) ? mode : 'practice', recall: new URLSearchParams(query).has('recall') };
@@ -429,6 +431,7 @@ function StudyPages({ session, signOut }) {
     );
   }
   if (mode === 'statistics') return <StatisticsPage statistics={statistics} progress={progress} now={now} />;
+  if (mode === 'total-statistics') return <TotalStatisticsPage statistics={statistics} />;
   if (!course) return <Courses progress={progress} now={now} signOut={leave} signingOut={signingOut}
     error={signOutError} statistics={statistics} />;
 

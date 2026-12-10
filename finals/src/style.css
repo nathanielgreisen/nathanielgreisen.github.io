@@ -452,3 +452,31 @@ h2 + .quiz-figure { margin-top: 14px; }
   box-shadow: 0 8px 24px #0006;
 }
 .quiz-settings-menu p { padding: 0 4px 4px; color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
+
+.stats-filters { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; }
+.stats-filters .stats-sort { min-width: 0; max-width: 100%; }
+.stats-filters select { min-width: 0; max-width: 220px; }
+.stats-metric-links > button {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  text-align: start;
+}
+.stats-metric-links > button span { color: var(--muted); font-size: 0.875rem; font-weight: 400; }
+.stats-metric-links > button strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.stats-leaderboard {
+  width: min(100% - 32px, 490px);
+  max-height: calc(100svh - 32px);
+  padding: clamp(12px, 4vw, 24px);
+  color: inherit;
+  overflow: auto;
+}
+.stats-leaderboard::backdrop { background: #000a; }
+.stats-leaderboard header { margin-bottom: 10px; }
+.stats-leaderboard h2 { font-size: 1.2rem; }
+.stats-leaderboard header p, .stats-leaderboard-pages span { color: var(--muted); font-size: 0.875rem; }
+.stats-leaderboard .stats-table th:nth-child(2) { text-align: left; }
+.stats-leaderboard [data-self] { background: #173020; }
+.stats-leaderboard-pages { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
