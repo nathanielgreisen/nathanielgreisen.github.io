@@ -1,3 +1,4 @@
+import { NotesSidebar } from './NotesSidebar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnswerContent, AnswerReview, QuestionContext, QuizText } from './Question';
 import { MockFinal } from './MockFinal';
@@ -331,6 +332,16 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict,
 }
 
 export default function Study({ session, signOut }) {
+  const [notesOpen, setNotesOpen] = useState(false);
+  return (
+    <div className="study-workspace" data-notes-open={notesOpen}>
+      <div className="study-content"><StudyPages session={session} signOut={signOut} /></div>
+      <NotesSidebar open={notesOpen} onOpenChange={setNotesOpen} />
+    </div>
+  );
+}
+
+function StudyPages({ session, signOut }) {
   const [statistics] = useState(() => createStatistics(session.user.id));
   useEffect(() => { statistics.setAccessToken(session.access_token); }, [statistics, session.access_token]);
   useEffect(() => statistics.activate(), [statistics]);
