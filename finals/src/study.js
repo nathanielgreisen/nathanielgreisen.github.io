@@ -9,12 +9,16 @@ export function needsPractice(questions, answers, guesses) {
     (answers[question.id] !== question.correct || guesses?.[question.id]));
 }
 
-export function createRound(course, questions, previous) {
+export function extraChoiceEnabled(course, record) {
+  return Boolean(course.supportsExtraChoice && record?.study?.extraChoice === true);
+}
+
+export function createRound(course, questions, previous, extraChoice = extraChoiceEnabled(course, previous)) {
   const pool = { ...course, questions };
   return {
     answers: {},
     question_order: shuffleQuestions(pool, previous?.question_order),
-    choice_order: shuffleChoices(questions, previous?.choice_order),
+    choice_order: shuffleChoices(questions, previous?.choice_order, extraChoice),
   };
 }
 
@@ -33,7 +37,7 @@ export function mockRound(course, record) {
   return {
     answers: {},
     question_order: questions.map(question => question.id),
-    choice_order: shuffleChoices(questions, previous),
+    choice_order: shuffleChoices(questions, previous, extraChoiceEnabled(course, record)),
   };
 }
 

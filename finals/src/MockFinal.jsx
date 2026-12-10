@@ -3,8 +3,9 @@ import { loadProgress, progressKey, saveProgress } from './backend';
 import { AnswerContent, AnswerReview, QuestionContext, QuizText } from './Question';
 import { choiceLetters, choiceOrder } from './quiz-order';
 import { ResetPrompt } from './ResetPrompt';
+import { ExamSettings } from './ExamSettings';
 import { usePageOpening, useStudyTime } from './study-activity';
-import { completedMock, mockRound, roundQuestions, scheduleMockMisses } from './study';
+import { completedMock, extraChoiceEnabled, mockRound, roundQuestions, scheduleMockMisses } from './study';
 
 const leaveMessage = 'Leave this mock final and discard all answers from this attempt?';
 const emptyGuesses = {};
@@ -124,6 +125,12 @@ export function MockFinal({ course, record, leaveGuard, practiceHref, onSave, st
             onClick={() => { setConfirmExit(false); setConfirmReset(true); }}>Reset mock final</button>}
           <span className="course-code">{course.code}</span>
         </header>
+        {!draft && course.supportsExtraChoice && (
+          <div className="quiz-tools">
+            <ExamSettings extraChoice={extraChoiceEnabled(course, record)} disabled={saving}
+              onExtraChoice={enabled => persist(previous => ({ ...previous?.study, extraChoice: enabled }))} />
+          </div>
+        )}
         {confirmReset && (
           <ResetPrompt message={draft ? 'Discard all answers from this mock attempt?' : 'Clear your saved mock result?'}
             action="Reset mock final" saving={saving}

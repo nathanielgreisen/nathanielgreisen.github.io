@@ -15,8 +15,22 @@ export function shuffle(items) {
   return items;
 }
 
-export function choiceOrder(question, savedOrder) {
-  return restoreOrder(question.choices.map((_, index) => index), savedOrder);
+function choiceIndexes(question, extraChoice) {
+  const count = question.choices.length - Number(Boolean(question.hasOptionalChoice && !extraChoice));
+  return Array.from({ length: count }, (_, index) => index);
+}
+
+export function choiceOrder(question, savedOrder, extraChoice) {
+  const savedExtra = Boolean(question.hasOptionalChoice && savedOrder?.length === question.choices.length);
+  const order = restoreOrder(choiceIndexes(question, savedExtra), savedOrder);
+  if (!question.hasOptionalChoice || extraChoice === undefined || extraChoice === savedExtra) return order;
+
+  const optional = question.choices.length - 1;
+  if (!extraChoice) return order.filter(index => index !== optional);
+
+  // Use the existing shuffle to place the extra choice consistently when resuming a four-choice round.
+  const slot = order.reduce((seed, index) => seed * 7 + index, Number(question.id)) % question.choices.length;
+  return [...order.slice(0, slot), optional, ...order.slice(slot)];
 }
 
 export function orderedQuestions(course, savedOrder) {
@@ -42,13 +56,13 @@ export function shuffleQuestions(course, previousOrder) {
   return next;
 }
 
-export function shuffleChoices(questions, previousOrders) {
+export function shuffleChoices(questions, previousOrders, extraChoice = false) {
   return Object.fromEntries(questions.map(question => {
-    const lastOrder = choiceOrder(question, previousOrders?.[question.id]);
-    const lastCorrectPosition = lastOrder.indexOf(question.correct);
-    const otherChoices = shuffle(lastOrder.filter(index => index !== question.correct));
-    const otherPosition = Math.floor(Math.random() * otherChoices.length);
-    const correctPosition = otherPosition < lastCorrectPosition ? otherPosition : otherPosition + 1;
+    const lastCorrectPosition = choiceOrder(question, previousOrders?.[question.id]).indexOf(question.correct);
+    const indexes = choiceIndexes(question, extraChoice);
+    const otherChoices = shuffle(indexes.filter(index => index !== question.correct));
+    const allowedPositions = indexes.filter(position => position !== lastCorrectPosition);
+    const correctPosition = allowedPositions[Math.floor(Math.random() * allowedPositions.length)] ?? 0;
     otherChoices.splice(correctPosition, 0, question.correct);
     return [question.id, otherChoices];
   }));

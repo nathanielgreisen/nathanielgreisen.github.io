@@ -427,3 +427,28 @@ h2 + .quiz-figure { margin-top: 14px; }
 .notes-confirmation { padding: 8px; border: 1px solid var(--outline); border-radius: 6px; }
 .notes-confirmation .notes-actions { margin-top: 6px; }
 .notes-actions button, .notes-library button { min-height: 40px; padding-inline: 10px; }
+
+.quiz-settings { position: relative; }
+.quiz-settings summary {
+  color: var(--green);
+  cursor: pointer;
+  width: fit-content;
+  min-height: 36px;
+  padding-block: 8px;
+  font-size: 0.875rem;
+  line-height: 20px;
+}
+.quiz-settings summary:hover { color: #c0e3cd; }
+.quiz-settings summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.quiz-settings-menu {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 0;
+  width: min(260px, calc(100vw - 72px));
+  padding: 8px 10px;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px #0006;
+}
+.quiz-settings-menu p { padding: 0 4px 4px; color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
