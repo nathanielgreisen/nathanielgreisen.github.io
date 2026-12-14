@@ -75,9 +75,18 @@ function Courses({ progress, now, signOut, signingOut, error, statistics }) {
 
 function practiceRound(course, record) {
   // Older active attempts may have answers and no saved question order.
-  return record && (record.question_order || record.choice_order || Object.keys(record.answers).length)
-    ? { ...record, choice_order: record.choice_order ?? shuffleChoices(course.questions) }
-    : createRound(course, course.questions, record);
+  if (!record || !(record.question_order || record.choice_order || Object.keys(record.answers).length)) {
+    return createRound(course, course.questions, record);
+  }
+
+  const savedChoices = record.choice_order;
+  const unshuffledQuestions = savedChoices
+    ? course.questions.filter(question => !Object.hasOwn(savedChoices, question.id) && !Object.hasOwn(record.answers, question.id))
+    : course.questions;
+  return {
+    ...record,
+    choice_order: { ...savedChoices, ...shuffleChoices(unshuffledQuestions, undefined, extraChoiceEnabled(course, record)) },
+  };
 }
 
 function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict, statistics, challengeSettings }) {
@@ -97,7 +106,7 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict,
     ? {
         answers: record?.answers ?? initialRound.answers,
         question_order: record?.question_order ?? initialRound.question_order,
-        choice_order: record?.choice_order ?? initialRound.choice_order,
+        choice_order: { ...initialRound.choice_order, ...record?.choice_order },
       }
     : study[mode] ?? initialRound;
   const answers = attempt?.answers ?? {};
@@ -168,7 +177,9 @@ function Quiz({ course, mode, recall, onRecall, record, now, onSave, onConflict,
     const nextAnswers = { ...answers, [question.id]: choice };
     const nextGuesses = guessed ? { ...guesses, [question.id]: true } : guesses;
     const updated = {
-      answers: nextAnswers, choice_order: { ...orders, [question.id]: order }, question_order: attempt.question_order,
+      answers: nextAnswers,
+      choice_order: { ...orders, [question.id]: order },
+      question_order: practice ? questions.map(item => item.id) : sequence,
     };
     const schedule = scheduleAnswer(record, question, !guessed && choice === question.correct, Date.now(), mode);
     const saved = await save(practice

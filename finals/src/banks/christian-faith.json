@@ -1583,6 +1583,162 @@
       },
       "correct_choice": "c",
       "explanation": "The promise to Zerubbabel grounds the success of the task in God's Spirit. Human participants act with the enablement God provides."
+    },
+    {
+      "id": "Q129",
+      "question": "How can the plural language in Genesis 1:26 be read alongside Deuteronomy 6:4 and Psalm 96:4–5?",
+      "choices": {
+        "a": "Genesis describes one God taking on different identities over time, and the other passages describe one of those identities.",
+        "b": "Genesis leaves room for distinction within the Godhead, and the other passages affirm that the Lord alone is God.",
+        "c": "Genesis describes cooperating divine beings, and the other passages identify the Lord as the chief among them.",
+        "d": "Genesis spells out how the Father, Son, and Spirit each act in creation, and the other passages repeat those distinct roles."
+      },
+      "correct_choice": "b",
+      "explanation": "The plural language in Genesis can be read as a hint of distinction within the Godhead. Deuteronomy affirms that the Lord is one, and the psalm distinguishes the Lord who made the heavens from the gods of the peoples."
+    },
+    {
+      "id": "Q130",
+      "question": "One person describes the Father, Son, and Spirit as three divine beings united in purpose. Another describes them as successive ways God appears. Which pair of views does this illustrate?",
+      "choices": {
+        "a": "Arianism, then modalism",
+        "b": "Tritheism, then Arianism",
+        "c": "Modalism, then tritheism",
+        "d": "Tritheism, then modalism"
+      },
+      "correct_choice": "d",
+      "explanation": "Tritheism treats the three persons as three divine beings. Modalism treats them as appearances of a single person who takes on one mode at a time."
+    },
+    {
+      "id": "Q131",
+      "question": "Someone claims the Word was the first thing God created. What in John 1:1–3 most directly challenges that claim?",
+      "choices": {
+        "a": "The Word already exists in the beginning, and everything that came into being came through him.",
+        "b": "The Word was with God, which places the Word's origin before the creation of the world.",
+        "c": "The Word's part in creation grants him divinity after the world comes into being.",
+        "d": "The Word makes the world from things God had already brought into being."
+      },
+      "correct_choice": "a",
+      "explanation": "John places the Word on the Creator's side of the distinction between Creator and creation. The Word is God, and all created things came into being through him. This supports the Nicene affirmation that the Son shares the Father's divine being."
+    },
+    {
+      "id": "Q132",
+      "question": "The Father sends the Son, and the Son willingly obeys. How does the distinction between the ontological and economic Trinity help explain this?",
+      "choices": {
+        "a": "The sending concerns God's being, and equal divinity describes the cooperation between Father and Son.",
+        "b": "The Father's authority to send reflects a greater share of divine being than the Son possesses.",
+        "c": "The sending and obedience concern their roles, and the Father and Son are equally divine.",
+        "d": "The Son becomes equal with the Father by fulfilling the work for which he was sent."
+      },
+      "correct_choice": "c",
+      "explanation": "The economic Trinity describes how the persons act and relate in God's work. The ontological Trinity concerns who they are, including their equal and full deity."
+    },
+    {
+      "id": "Q133",
+      "question": "Which pairing describes Eastern and Western emphases in accounts of the economic Trinity?",
+      "choices": {
+        "a": "Eastern: the Father sends the Son and Spirit. Western: the Father sends the Son, and the Son alone sends the Spirit.",
+        "b": "Eastern: the Son and Spirit willingly submit to the Father. Western: the Father sends the Son, and the Father and Son send the Spirit.",
+        "c": "Eastern: the Son willingly submits to the Father, while the Spirit's work is independent. Western: the Father sends the Son and Spirit.",
+        "d": "Eastern: the Father and Son send the Spirit. Western: the Son and Spirit willingly submit to the Father."
+      },
+      "correct_choice": "b",
+      "explanation": "The Eastern account emphasizes the Son and Spirit's voluntary submission to the Father. The Western account emphasizes the sending of the Son by the Father and the sending of the Spirit by the Father and Son."
+    },
+    {
+      "id": "Q134",
+      "question": "How do John 3:16 and 1 John 4:9 connect the Father's love to the gospel?",
+      "choices": {
+        "a": "The Father sends the Son to recognize those who have already attained life with God.",
+        "b": "The Son gives people life so that the Father will begin to love them.",
+        "c": "The Father sends the Son chiefly to demonstrate the love believers already have for one another.",
+        "d": "The Father acts out of love by giving and sending the Son so that people may have life through him."
+      },
+      "correct_choice": "d",
+      "explanation": "Both passages connect God's love to his action in sending the Son. They describe a saving act in which the Father's gift of the Son brings life to those who receive it through him."
+    },
+    {
+      "id": "Q135",
+      "question": "What connection does 1 John 4:7 draw between knowing God and loving other people?",
+      "choices": {
+        "a": "Love comes from God, and loving one another expresses the life of people who know him.",
+        "b": "Love has its source in human community and offers an independent route to knowing God.",
+        "c": "Love expresses knowledge of God only in acts of worship directed to him.",
+        "d": "Love is how people earn a relationship with God through their treatment of others."
+      },
+      "correct_choice": "a",
+      "explanation": "The passage calls believers to love one another because love comes from God. Their mutual love expresses the relational life into which God brings them."
+    },
+    {
+      "id": "Q136",
+      "question": "In John 14:6, what does Jesus' claim to be the way to the Father imply about the goal of salvation?",
+      "choices": {
+        "a": "Jesus offers guidance that eventually enables people to approach the Father independently of him.",
+        "b": "Jesus gives believers knowledge about the Father, and access to the Father comes through their own obedience.",
+        "c": "Jesus brings people into communion with the Father through himself.",
+        "d": "Jesus gives people a relationship with himself that takes the place of communion with the Father."
+      },
+      "correct_choice": "c",
+      "explanation": "Jesus describes the Father as the one to whom people come and himself as the way. Salvation includes entering shared life with God through the Son."
+    },
+    {
+      "id": "Q137",
+      "question": "How might a church imitate the voluntary submission of the Son and Spirit while carrying out God's mission?",
+      "choices": {
+        "a": "Give each ministry its own goals and judge success chiefly by how well it advances them.",
+        "b": "Take up different responsibilities willingly and let God's purpose guide how they serve together.",
+        "c": "Measure faithfulness by which ministry has authority to direct the others.",
+        "d": "Ask each person to carry out the same task so that differences in roles do not affect their service."
+      },
+      "correct_choice": "b",
+      "explanation": "Willing submission models humility. A church imitates that humility when people freely offer their different forms of service toward God's mission."
+    },
+    {
+      "id": "Q138",
+      "question": "A believer wants to pray to the Father in Jesus' name but cannot find the words. What does Romans 8:26 contribute to this picture of prayer?",
+      "choices": {
+        "a": "The Spirit helps believers find the right words so that the Father will begin listening to them.",
+        "b": "When the believer runs out of words, the Spirit replaces the Son as the way to the Father.",
+        "c": "The Spirit's role is to interpret the Father's response after the believer has finished praying.",
+        "d": "The Spirit helps believers in their weakness and intercedes when they do not know what to pray."
+      },
+      "correct_choice": "d",
+      "explanation": "Romans describes the Spirit actively helping and interceding for believers in their weakness. This is part of what it means to pray by the Spirit's power."
+    },
+    {
+      "id": "Q139",
+      "question": "A believer asks the Father for daily needs in Jesus' name and later thanks Jesus directly for salvation. How do these practices fit together?",
+      "choices": {
+        "a": "The usual Trinitarian pattern guides prayer, and circumstances can also call for addressing the Son directly.",
+        "b": "Direct prayer to Jesus fits the pattern if the believer understands Jesus as another name for the Father.",
+        "c": "Direct prayer to Jesus is appropriate, but the Spirit helps believers only when they address the Father.",
+        "d": "The believer should direct both prayers to the Father and express gratitude to Jesus by mentioning him to the Father."
+      },
+      "correct_choice": "a",
+      "explanation": "The ordinary pattern is prayer to the Father in the name of the Son by the power of the Spirit. Direct prayer to the Son can be appropriate within that same Trinitarian understanding of God."
+    },
+    {
+      "id": "Q140",
+      "question": "What response best fits the tension between God's oneness and the distinction of the Father, Son, and Spirit?",
+      "choices": {
+        "a": "Choose which claim to affirm based on whether the immediate concern is prayer or doctrine.",
+        "b": "Treat both claims as useful images whose value depends on their effects on worship.",
+        "c": "Hold both claims together, recognize the limits of human understanding, and respond in worship.",
+        "d": "Resolve the tension by giving each person a portion of the divine being."
+      },
+      "correct_choice": "c",
+      "explanation": "Holding unity and distinction together recognizes God's transcendence and the limits of human understanding. The mystery invites humility and worship."
+    },
+    {
+      "id": "Q141",
+      "question": "In Matthew 28:19, why does it matter that baptism is in the singular name of the Father, the Son, and the Holy Spirit?",
+      "choices": {
+        "a": "The singular name indicates that the three titles describe one person at different stages of God's work.",
+        "b": "The shared formula recognizes three divine beings whose authority is united for the act of baptism.",
+        "c": "The singular name refers to the Father alone, with the Son and Spirit named as witnesses to baptism.",
+        "d": "The formula names the three distinctly while giving them one shared name."
+      },
+      "correct_choice": "d",
+      "explanation": "Jesus gives one baptismal name and identifies the Father, Son, and Spirit within it. The formula brings together divine unity and personal distinction."
     }
   ],
   "esv_attribution": "Scripture quotations marked ESV are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. ESV Text Edition: 2025. All rights reserved."

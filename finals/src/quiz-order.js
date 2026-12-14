@@ -34,8 +34,18 @@ export function choiceOrder(question, savedOrder, extraChoice) {
 }
 
 export function orderedQuestions(course, savedOrder) {
-  const questions = new Map(course.questions.map(question => [question.id, question]));
-  return restoreOrder([...questions.keys()], savedOrder).map(id => questions.get(id));
+  if (!Array.isArray(savedOrder)) return course.questions;
+
+  const remaining = new Map(course.questions.map(question => [question.id, question]));
+  const ordered = [];
+  for (const id of savedOrder) {
+    const question = remaining.get(id);
+    if (!question) return course.questions;
+    ordered.push(question);
+    remaining.delete(id);
+  }
+  // An existing practice attempt can predate questions added to the bank.
+  return [...ordered, ...remaining.values()];
 }
 
 export function questionsById(course, ids) {
