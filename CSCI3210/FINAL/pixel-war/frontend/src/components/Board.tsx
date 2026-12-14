@@ -163,7 +163,7 @@ export default function Board() {
       <div className="board-canvas">
         <CanvasView canvasRef={canvasRef} width={info?.width ?? 100}
           height={info?.height ?? 100} disabled={pixelSelectionDisabled}
-          tool={tool} ready={ready} onToolChange={setTool} onSelectPixel={selectPixel}
+          tool={tool} color={color} ready={ready} onToolChange={setTool} onSelectPixel={selectPixel}
           historyLink={inspectingHistory && historyPixel ? `#${historyId}` : undefined} />
         <form className="coordinate-form" onSubmit={event => { event.preventDefault(); selectPixel(x, y); }}>
           <p>{tool === 'zoom' ? 'Choose Pen, Eyedropper, or History to use the coordinate inputs.' :

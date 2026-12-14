@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
-export default function SettingsPopup({ showGrid, onShowGridChange }: {
+export default function SettingsPopup({ showGrid, onShowGridChange, showPenPreview, onShowPenPreviewChange }: {
   showGrid: boolean;
   onShowGridChange: (visible: boolean) => void;
+  showPenPreview: boolean;
+  onShowPenPreviewChange: (visible: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -36,6 +38,11 @@ export default function SettingsPopup({ showGrid, onShowGridChange }: {
         <input type="checkbox" ref={gridToggle} checked={showGrid}
           onChange={event => onShowGridChange(event.currentTarget.checked)} />
         Show grid lines
+      </label>
+      <label className="settings-option">
+        <input type="checkbox" checked={showPenPreview}
+          onChange={event => onShowPenPreviewChange(event.currentTarget.checked)} />
+        Show pen preview
       </label>
     </div>}
   </div>;
