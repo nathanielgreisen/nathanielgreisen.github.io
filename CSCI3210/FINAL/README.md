@@ -11,6 +11,8 @@ These are the new, 15 features I added for the final:
 4. Users can switch between the Pen and Eyedropper in the toolbar above the canvas grid. The selected tool is highlighted.
 5. Users can select the Zoom tool to zoom in and out with clicks, scrolling, pinch gestures, or the keyboard.
 6. Users can click a pixel with the History tool to see who changed it, when, and what color they placed. History is read-only and available during placement cooldowns.
+7. Users can press `1` for Pen, `2` for Eyedropper, `3` for Zoom, and `4` for History.
+8. Pixel War matches the main website's dark theme, Arial typography, and navigation, with a canvas and controls that adapt to smaller screens.
 
 These are the original 15 features that I added for the midterm:
 1. Users can create their own accounts

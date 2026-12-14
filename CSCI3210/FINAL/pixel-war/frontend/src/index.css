@@ -328,6 +328,13 @@ button:disabled { cursor: not-allowed; opacity: 0.48; }
 .canvas-tools > span,
 .canvas-tools > a { margin-inline: 0 4px; }
 
+.canvas-tools kbd {
+  margin-inline-start: 6px;
+  font: inherit;
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+
 .canvas-tools button[aria-pressed="true"] {
   border-color: var(--text);
   background: var(--text);

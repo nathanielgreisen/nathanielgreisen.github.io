@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent, RefObject } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent, RefObject } from 'react';
 
-export type CanvasTool = 'pen' | 'eyedropper' | 'zoom' | 'history';
+const canvasTools = [
+  { id: 'pen', label: 'Pen', shortcut: '1', requiresCanvas: false },
+  { id: 'eyedropper', label: 'Eyedropper', shortcut: '2', requiresCanvas: true },
+  { id: 'zoom', label: 'Zoom', shortcut: '3', requiresCanvas: false },
+  { id: 'history', label: 'History', shortcut: '4', requiresCanvas: true },
+] as const;
+
+export type CanvasTool = (typeof canvasTools)[number]['id'];
 
 interface Point { x: number; y: number }
 
@@ -65,7 +72,23 @@ export default function CanvasView({
     return () => viewport.removeEventListener('wheel', wheel);
   }, [zooming, zoomAt]);
 
-  function zoomWithKeys(event: KeyboardEvent<HTMLDivElement>) {
+  useEffect(() => {
+    function selectToolWithKey(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || event.isComposing ||
+          event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, select, textarea'))) return;
+
+      const selection = canvasTools.find(candidate => candidate.shortcut === event.key);
+      if (!selection || (selection.requiresCanvas && !ready)) return;
+      event.preventDefault();
+      onToolChange(selection.id);
+    }
+    window.addEventListener('keydown', selectToolWithKey);
+    return () => window.removeEventListener('keydown', selectToolWithKey);
+  }, [onToolChange, ready]);
+
+  function zoomWithKeys(event: ReactKeyboardEvent<HTMLDivElement>) {
     const viewport = viewportRef.current;
     if (!zooming || !viewport || !['+', '=', '-'].includes(event.key)) return;
     event.preventDefault();
@@ -147,12 +170,11 @@ export default function CanvasView({
       pickingColor ? 'Click a pixel to pick its color.' : 'Click to place.'}{' '}Drag to pan.</p>
     <div className="canvas-tools" role="group" aria-label="Canvas tools">
       <span>Tools</span>
-      <button type="button" aria-pressed={tool === 'pen'} onClick={() => onToolChange('pen')}>Pen</button>
-      <button type="button" aria-pressed={pickingColor} disabled={!ready}
-        onClick={() => onToolChange('eyedropper')}>Eyedropper</button>
-      <button type="button" aria-pressed={zooming} onClick={() => onToolChange('zoom')}>Zoom</button>
-      <button type="button" aria-pressed={inspectingHistory} disabled={!ready}
-        onClick={() => onToolChange('history')}>History</button>
+      {canvasTools.map(({ id, label, shortcut, requiresCanvas }) =>
+        <button key={id} type="button" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
+          disabled={requiresCanvas && !ready} onClick={() => onToolChange(id)}>
+          {label}<kbd aria-hidden="true">{shortcut}</kbd>
+        </button>)}
       {zooming && <span>{zoom.toFixed(2)}×</span>}
       {historyLink && <a href={historyLink}>View pixel history</a>}
     </div>

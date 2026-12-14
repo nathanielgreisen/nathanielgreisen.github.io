@@ -49,7 +49,7 @@ function Intro({ title, children, home = false }) {
 }
 
 const finalProject = {
-  title: "FINAL — Pixel War",
+  title: "FINAL - Pixel War",
   href: "/CSCI3210/FINAL/",
   description: "A shared pixel canvas for my CSCI 3210 final project.",
 };
