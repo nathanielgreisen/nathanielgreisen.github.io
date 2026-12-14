@@ -6,6 +6,8 @@ The project can also be viewed directly on my website [here.](https://greisen.de
 
 These are the new, 15 features I added for the final:
 1. Users can use the eyedropper to select the color of any pixel on the canvas.
+2. Users can choose a custom color using a color square and hue slider.
+3. Users can enter a six-digit hex code to select an exact color.
 
 These are the original 15 features that I added for the midterm:
 1. Users can create their own accounts

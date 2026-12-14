@@ -1,4 +1,4 @@
-import { PALETTE } from './palette';
+import { parseColor } from './palette';
 import type { Color } from './palette';
 
 export interface Pixel { x: number; y: number; color: Color }
@@ -51,8 +51,8 @@ function array<T>(value: unknown, read: (item: unknown) => T): T[] {
 }
 function readPixel(value: unknown): Pixel {
   const v = object(value);
-  const color = PALETTE.find(candidate => candidate === v.color);
-  if (!color) throw new Error('Unrecognized palette color.');
+  const color = parseColor(v.color);
+  if (!color) throw new Error('Invalid hex color.');
   return { x: integer(v.x), y: integer(v.y), color };
 }
 export function readEvent(value: unknown): PixelEvent {

@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { api, ApiError, errorMessage } from '../api';
 import { useAuth } from '../auth';
 import { useCanvas } from '../useCanvas';
-import { PALETTE } from '../palette';
+import { parseColor } from '../palette';
 import type { Color } from '../palette';
 import type { CanvasInfo } from '../types';
 import CanvasView from './CanvasView';
@@ -89,9 +89,9 @@ export default function Board() {
     }
     const data = canvas.getContext('2d')?.getImageData(px, py, 1, 1).data;
     const hex = data?.[3] === 255
-      ? `#${Array.from(data.subarray(0, 3), channel => channel.toString(16).padStart(2, '0')).join('').toUpperCase()}`
+      ? `#${Array.from(data.subarray(0, 3), channel => channel.toString(16).padStart(2, '0')).join('')}`
       : null;
-    const pickedColor = PALETTE.find(value => value === hex);
+    const pickedColor = parseColor(hex);
     if (!pickedColor) {
       setMessage('Could not read that pixel’s color.');
       return;

@@ -1,4 +1,4 @@
--- Run in Supabase SQL Editor after applying the migration.
+-- Run in Supabase SQL Editor after applying the migrations.
 -- All test accounts, placements, and role changes roll back at the end.
 begin;
 
@@ -19,8 +19,12 @@ set local role authenticated;
 do $$
 declare result jsonb;
 begin
-  result := public.pixel_war_place(0, 0, '#FF4500');
+  result := public.pixel_war_place(0, 0, '#12aB34');
   assert (result->>'retry_after')::integer > 0, 'Regular cooldown missing';
+  assert result->'event'->>'color' = '#12AB34', 'Custom placement color was not normalized';
+  assert public.pixel_war_snapshot()->'pixels' @> '[{"x":0,"y":0,"color":"#12AB34"}]',
+    'Custom color is missing from the snapshot';
+  assert public.pixel_war_history()->0->>'color' = '#12AB34', 'Custom color is missing from history';
   begin
     perform public.pixel_war_place(1, 0, '#000000');
     raise exception 'Cooldown was bypassed';
@@ -30,8 +34,8 @@ begin
     raise exception 'Invalid coordinate was accepted';
   exception when sqlstate 'PT400' then null; end;
   begin
-    perform public.pixel_war_place(0, 0, '#123456');
-    raise exception 'Invalid palette color was accepted';
+    perform public.pixel_war_place(0, 0, '#12345G');
+    raise exception 'Invalid hex color was accepted';
   exception when sqlstate 'PT400' then null; end;
   begin
     perform public.pixel_war_rename('Unauthorized');
