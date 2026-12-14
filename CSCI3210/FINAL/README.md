@@ -10,6 +10,7 @@ These are the new, 15 features I added for the final:
 3. Users can enter a six-digit hex code to select an exact color.
 4. Users can switch between the Pen and Eyedropper in the toolbar above the canvas grid. The selected tool is highlighted.
 5. Users can select the Zoom tool to zoom in and out with clicks, scrolling, pinch gestures, or the keyboard.
+6. Users can click a pixel with the History tool to see who changed it, when, and what color they placed. History is read-only and available during placement cooldowns.
 
 These are the original 15 features that I added for the midterm:
 1. Users can create their own accounts
