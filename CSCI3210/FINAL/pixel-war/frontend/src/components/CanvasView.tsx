@@ -168,15 +168,18 @@ export default function CanvasView({
     <p className="tool-instructions" aria-live="polite">{zooming ? 'Click to zoom in. Shift-click to zoom out. Scroll, pinch, or use + and − to zoom.' :
       inspectingHistory ? 'Click a pixel to view its history.' :
       pickingColor ? 'Click a pixel to pick its color.' : 'Click to place.'}{' '}Drag to pan.</p>
-    <div className="canvas-tools" role="group" aria-label="Canvas tools">
-      <span>Tools</span>
-      {canvasTools.map(({ id, label, shortcut, requiresCanvas }) =>
-        <button key={id} type="button" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
-          disabled={requiresCanvas && !ready} onClick={() => onToolChange(id)}>
-          {label}<kbd aria-hidden="true">{shortcut}</kbd>
-        </button>)}
-      {zooming && <span>{zoom.toFixed(2)}×</span>}
-      {historyLink && <a href={historyLink}>View pixel history</a>}
+    <div className="canvas-toolbar">
+      <div className="canvas-tools" role="group" aria-label="Canvas tools">
+        <span>Tools</span>
+        {canvasTools.map(({ id, label, shortcut, requiresCanvas }) =>
+          <button key={id} type="button" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
+            disabled={requiresCanvas && !ready} onClick={() => onToolChange(id)}>
+            {label}<kbd aria-hidden="true">{shortcut}</kbd>
+          </button>)}
+        {zooming && <span>{zoom.toFixed(2)}×</span>}
+        {historyLink && <a href={historyLink}>View pixel history</a>}
+      </div>
+      <a className="canvas-settings" href={`${import.meta.env.BASE_URL}settings/`}>Settings</a>
     </div>
     <div className="viewport" ref={viewportRef} role="group" aria-label="Canvas view"
       tabIndex={zooming ? 0 : undefined} style={zooming ? { cursor: 'zoom-in' } : undefined}

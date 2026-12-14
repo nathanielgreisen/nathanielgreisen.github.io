@@ -14,6 +14,12 @@ export default defineConfig(({ command, mode }) => {
   return {
     base: command === 'build' ? '/CSCI3210/FINAL/' : '/',
     plugins: [react()],
+    build: {
+      rollupOptions: {
+        input: ['index.html', 'settings/index.html']
+          .map(page => fileURLToPath(new URL(page, import.meta.url))),
+      },
+    },
     server: {
       host: '127.0.0.1',
       port: 5173,

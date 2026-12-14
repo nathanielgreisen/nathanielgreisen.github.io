@@ -5,8 +5,12 @@ import AuthProvider from './AuthProvider';
 import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!;
+const settings = root.dataset.page === 'settings';
+const app = <App settings={settings} />;
+
+createRoot(root).render(
   <StrictMode>
-    <ErrorBoundary><AuthProvider><App /></AuthProvider></ErrorBoundary>
+    <ErrorBoundary>{settings ? app : <AuthProvider>{app}</AuthProvider>}</ErrorBoundary>
   </StrictMode>,
 );

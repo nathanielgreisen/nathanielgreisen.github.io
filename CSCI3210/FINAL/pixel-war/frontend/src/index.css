@@ -17,6 +17,12 @@ body {
   font: 16px/1.6 Arial, sans-serif;
 }
 
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 a { color: inherit; text-underline-offset: 4px; }
 a:hover { text-decoration-thickness: 2px; }
 
@@ -37,7 +43,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 .site-header { border-bottom: 1px solid var(--rule); }
-.site-footer { border-top: 1px solid var(--rule); color: var(--muted); }
+.site-footer { margin-top: auto; border-top: 1px solid var(--rule); color: var(--muted); }
 .site-header a { text-decoration: none; }
 .site-header a:hover { text-decoration: underline; }
 .site-home { font-weight: bold; }
@@ -108,7 +114,8 @@ label {
 
 input,
 select,
-button {
+button,
+.canvas-settings {
   min-height: 36px;
   border: 1px solid var(--control-border);
   border-radius: 0;
@@ -122,7 +129,8 @@ button {
 
 button { cursor: pointer; }
 
-button:hover:not(:disabled) {
+button:hover:not(:disabled),
+.canvas-settings:hover {
   border-color: var(--muted);
   background-color: #303030;
 }
@@ -316,12 +324,25 @@ button:disabled { cursor: not-allowed; opacity: 0.48; }
   font-size: 14px;
 }
 
+.canvas-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.canvas-settings {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 .canvas-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-bottom: 10px;
   font-size: 14px;
 }
 
