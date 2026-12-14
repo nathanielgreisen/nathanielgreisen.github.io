@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent, RefObject } from 'react';
+import SettingsPopup from './SettingsPopup';
 
 const canvasTools = [
   { id: 'pen', label: 'Pen', shortcut: '1', requiresCanvas: false },
@@ -33,6 +34,7 @@ function pinchBetween(touches: Map<number, Point>) {
 }
 
 const initialView = { zoom: 1, x: 0, y: 0 };
+const gridVisibilityKey = 'pixel-war.show-grid';
 
 export default function CanvasView({
   canvasRef, width, height, disabled, tool, ready, historyLink, onToolChange, onSelectPixel,
@@ -44,6 +46,13 @@ export default function CanvasView({
   onSelectPixel: (x: number, y: number) => void;
 }) {
   const [{ zoom, x: panX, y: panY }, setView] = useState(initialView);
+  const [showGrid, setShowGrid] = useState(() => {
+    try {
+      return localStorage.getItem(gridVisibilityKey) !== 'false';
+    } catch {
+      return true;
+    }
+  });
   const viewportRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const touches = useRef(new Map<number, Point>());
@@ -161,6 +170,15 @@ export default function CanvasView({
     setView(view => ({ ...view, x: view.x + x, y: view.y + y }));
   }
 
+  function changeGridVisibility(visible: boolean) {
+    setShowGrid(visible);
+    try {
+      localStorage.setItem(gridVisibilityKey, String(visible));
+    } catch {
+      // Keep the setting active when browser storage is unavailable.
+    }
+  }
+
   // Keep the lines thin even when the canvas is zoomed in.
   const gridLine = `rgba(0, 0, 0, 0.14) ${0.75 / zoom}px, transparent 0`;
 
@@ -179,7 +197,7 @@ export default function CanvasView({
         {zooming && <span>{zoom.toFixed(2)}×</span>}
         {historyLink && <a href={historyLink}>View pixel history</a>}
       </div>
-      <a className="canvas-settings" href={`${import.meta.env.BASE_URL}settings/`}>Settings</a>
+      <SettingsPopup showGrid={showGrid} onShowGridChange={changeGridVisibility} />
     </div>
     <div className="viewport" ref={viewportRef} role="group" aria-label="Canvas view"
       tabIndex={zooming ? 0 : undefined} style={zooming ? { cursor: 'zoom-in' } : undefined}
@@ -192,10 +210,10 @@ export default function CanvasView({
           aria-label={inspectingHistory ? 'Shared pixel canvas. Use the coordinate inputs below to view pixel history.' :
             pickingColor ? 'Shared pixel canvas. Use the coordinate inputs below to pick a color.' :
               'Shared pixel canvas. Use coordinate inputs below for keyboard placement.'} />
-        <div className="pixel-grid" aria-hidden="true" style={{
+        {showGrid && <div className="pixel-grid" aria-hidden="true" style={{
           backgroundImage: `linear-gradient(to right, ${gridLine}), linear-gradient(to bottom, ${gridLine})`,
           backgroundSize: `${100 / width}% ${100 / height}%`,
-        }} />
+        }} />}
       </div>
     </div>
     <div className="controls canvas-navigation" role="group" aria-label="Canvas navigation">

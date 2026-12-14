@@ -13,7 +13,8 @@ These are the new, 15 features I added for the final:
 6. Users can click a pixel with the History tool to see who changed it, when, and what color they placed. History is read-only and available during placement cooldowns.
 7. Users can press `1` for Pen, `2` for Eyedropper, `3` for Zoom, and `4` for History.
 8. Pixel War matches the main website's dark theme, Arial typography, and navigation, with a canvas and controls that adapt to smaller screens.
-9. Users can open a dedicated Settings page from the right end of the canvas toolbar.
+9. Users can open a Settings popup from the right end of the canvas toolbar.
+10. Users can show or hide the canvas grid lines in Settings, and their choice is saved automatically in their browser.
 
 These are the original 15 features that I added for the midterm:
 1. Users can create their own accounts
