@@ -8,6 +8,8 @@ These are the new, 15 features I added for the final:
 1. Users can use the eyedropper to select the color of any pixel on the canvas.
 2. Users can choose a custom color using a color square and hue slider.
 3. Users can enter a six-digit hex code to select an exact color.
+4. Users can switch between the Pen and Eyedropper in the toolbar above the canvas grid. The selected tool is highlighted.
+5. Users can select the Zoom tool to zoom in and out with clicks, scrolling, pinch gestures, or the keyboard.
 
 These are the original 15 features that I added for the midterm:
 1. Users can create their own accounts

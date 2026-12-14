@@ -1,36 +1,113 @@
-import { useRef, useState } from 'react';
-import type { PointerEvent, RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent, PointerEvent, RefObject } from 'react';
+
+export type CanvasTool = 'pen' | 'eyedropper' | 'zoom';
+
+interface Point { x: number; y: number }
 
 interface Drag {
   id: number; startX: number; startY: number;
-  originalX: number; originalY: number; moved: boolean;
+  originalX: number; originalY: number; moved: boolean; tool: CanvasTool;
 }
 
-export default function CanvasView({ canvasRef, width, height, disabled, pickingColor, onSelectPixel }: {
+function viewportPoint(viewport: HTMLDivElement, event: { clientX: number; clientY: number }): Point {
+  const bounds = viewport.getBoundingClientRect();
+  return { x: event.clientX - bounds.left - viewport.clientLeft,
+    y: event.clientY - bounds.top - viewport.clientTop };
+}
+
+function pinchBetween(touches: Map<number, Point>) {
+  const [first, second] = touches.values();
+  if (!first || !second) return null;
+  return {
+    distance: Math.hypot(second.x - first.x, second.y - first.y),
+    center: { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 },
+  };
+}
+
+const initialView = { zoom: 1, x: 0, y: 0 };
+
+export default function CanvasView({
+  canvasRef, width, height, disabled, tool, canPickColor, onToolChange, onSelectPixel,
+}: {
   canvasRef: RefObject<HTMLCanvasElement | null>;
-  width: number; height: number; disabled: boolean; pickingColor: boolean;
+  width: number; height: number; disabled: boolean; tool: CanvasTool; canPickColor: boolean;
+  onToolChange: (tool: CanvasTool) => void;
   onSelectPixel: (x: number, y: number) => void;
 }) {
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [{ zoom, x: panX, y: panY }, setView] = useState(initialView);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
-  const changeZoom = (factor: number) => setZoom(value => Math.min(8, Math.max(0.5, value * factor)));
+  const touches = useRef(new Map<number, Point>());
+  const zooming = tool === 'zoom';
+  const pickingColor = tool === 'eyedropper';
+
+  const zoomAt = useCallback((factor: number, anchor: Point, destination = anchor) => {
+    setView(view => {
+      const nextZoom = Math.min(8, Math.max(0.5, view.zoom * factor));
+      const ratio = nextZoom / view.zoom;
+      return { zoom: nextZoom, x: destination.x - (anchor.x - view.x) * ratio,
+        y: destination.y - (anchor.y - view.y) * ratio };
+    });
+  }, []);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!zooming || !viewport) return;
+    const wheel = (event: WheelEvent) => {
+      if (!event.deltaY) return;
+      event.preventDefault();
+      zoomAt(event.deltaY < 0 ? 1.1 : 1 / 1.1, viewportPoint(viewport, event));
+    };
+    viewport.addEventListener('wheel', wheel, { passive: false });
+    return () => viewport.removeEventListener('wheel', wheel);
+  }, [zooming, zoomAt]);
+
+  function zoomWithKeys(event: KeyboardEvent<HTMLDivElement>) {
+    const viewport = viewportRef.current;
+    if (!zooming || !viewport || !['+', '=', '-'].includes(event.key)) return;
+    event.preventDefault();
+    zoomAt(event.key === '-' ? 0.8 : 1.25, { x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 });
+  }
 
   function down(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || drag.current) return;
+    if (event.button !== 0 || (touches.current.size && event.pointerType !== 'touch')) return;
+    const viewport = event.currentTarget;
+    if (zooming && event.pointerType === 'touch') {
+      if (touches.current.size >= 2) return;
+      touches.current.set(event.pointerId, viewportPoint(viewport, event));
+      if (touches.current.size === 2) {
+        drag.current = null;
+        viewport.setPointerCapture(event.pointerId);
+        return;
+      }
+    }
+    if (drag.current) return;
     drag.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY,
-      originalX: pan.x, originalY: pan.y, moved: false };
-    event.currentTarget.setPointerCapture(event.pointerId);
+      originalX: panX, originalY: panY, moved: false, tool };
+    viewport.setPointerCapture(event.pointerId);
   }
+
   function move(event: PointerEvent<HTMLDivElement>) {
+    if (zooming && touches.current.has(event.pointerId)) {
+      const previous = pinchBetween(touches.current);
+      touches.current.set(event.pointerId, viewportPoint(event.currentTarget, event));
+      const next = pinchBetween(touches.current);
+      if (previous?.distance && next?.distance) {
+        zoomAt(next.distance / previous.distance, previous.center, next.center);
+        return;
+      }
+    }
     const active = drag.current;
     if (!active || active.id !== event.pointerId) return;
     const dx = event.clientX - active.startX;
     const dy = event.clientY - active.startY;
     if (Math.hypot(dx, dy) > 4) active.moved = true;
-    if (active.moved) setPan({ x: active.originalX + dx, y: active.originalY + dy });
+    if (active.moved) setView(view => ({ ...view, x: active.originalX + dx, y: active.originalY + dy }));
   }
+
   function up(event: PointerEvent<HTMLDivElement>) {
+    touches.current.delete(event.pointerId);
     const active = drag.current;
     if (!active || active.id !== event.pointerId) return;
     drag.current = null;
@@ -38,35 +115,54 @@ export default function CanvasView({ canvasRef, width, height, disabled, picking
     const moved = active.moved || Math.hypot(
       event.clientX - active.startX, event.clientY - active.startY,
     ) > 4;
-    if (moved || disabled || !canvasRef.current) return;
+    if (moved || active.tool !== tool) return;
+    if (zooming) {
+      zoomAt(event.shiftKey ? 0.8 : 1.25, viewportPoint(event.currentTarget, event));
+      return;
+    }
+    if (disabled || !canvasRef.current) return;
     const rect = canvasRef.current.getBoundingClientRect();
     const x = Math.floor((event.clientX - rect.left) * width / rect.width);
     const y = Math.floor((event.clientY - rect.top) * height / rect.height);
     if (x >= 0 && y >= 0 && x < width && y < height) onSelectPixel(x, y);
   }
-  function shift(x: number, y: number) { setPan(value => ({ x: value.x + x, y: value.y + y })); }
+
+  function cancel(event: PointerEvent<HTMLDivElement>) {
+    touches.current.delete(event.pointerId);
+    if (drag.current?.id === event.pointerId) drag.current = null;
+  }
+
+  function shift(x: number, y: number) {
+    setView(view => ({ ...view, x: view.x + x, y: view.y + y }));
+  }
 
   // Keep the lines thin even when the canvas is zoomed in.
   const gridLine = `rgba(0, 0, 0, 0.14) ${0.75 / zoom}px, transparent 0`;
 
-  return <div>
-    <p aria-live="polite">{pickingColor ? 'Click a pixel to pick its color.' : 'Click to place.'}{' '}
-      Drag to pan. Use the wheel or buttons to zoom.</p>
+  return <div onKeyDown={zoomWithKeys}>
+    <p aria-live="polite">{zooming ? 'Click to zoom in. Shift-click to zoom out. Scroll, pinch, or use + and − to zoom.' :
+      pickingColor ? 'Click a pixel to pick its color.' : 'Click to place.'}{' '}Drag to pan.</p>
     <div className="controls" aria-label="Canvas navigation">
-      <button type="button" onClick={() => changeZoom(1.25)} aria-label="Zoom in">+</button>
-      <button type="button" onClick={() => changeZoom(0.8)} aria-label="Zoom out">−</button>
       <button type="button" onClick={() => shift(50, 0)} aria-label="Move canvas right">Right</button>
       <button type="button" onClick={() => shift(-50, 0)} aria-label="Move canvas left">Left</button>
       <button type="button" onClick={() => shift(0, -50)} aria-label="Move canvas up">Up</button>
       <button type="button" onClick={() => shift(0, 50)} aria-label="Move canvas down">Down</button>
-      <button type="button" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}>Reset view</button>
-      <span>Zoom: {zoom.toFixed(2)}×</span>
+      <button type="button" onClick={() => setView(initialView)}>Reset view</button>
     </div>
-    <div className="viewport" onPointerDown={down} onPointerMove={move} onPointerUp={up}
-      onPointerCancel={() => { drag.current = null; }}
-      onWheel={event => changeZoom(event.deltaY < 0 ? 1.1 : 1 / 1.1)}>
+    <div className="canvas-tools" role="group" aria-label="Canvas tools">
+      <span>Tools</span>
+      <button type="button" aria-pressed={tool === 'pen'} onClick={() => onToolChange('pen')}>Pen</button>
+      <button type="button" aria-pressed={pickingColor} disabled={!canPickColor}
+        onClick={() => onToolChange('eyedropper')}>Eyedropper</button>
+      <button type="button" aria-pressed={zooming} onClick={() => onToolChange('zoom')}>Zoom</button>
+      {zooming && <span>{zoom.toFixed(2)}×</span>}
+    </div>
+    <div className="viewport" ref={viewportRef} role="group" aria-label="Canvas view"
+      tabIndex={zooming ? 0 : undefined} style={zooming ? { cursor: 'zoom-in' } : undefined}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up}
+      onPointerCancel={cancel} onLostPointerCapture={cancel}>
       <div className="canvas-transform"
-        style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
+        style={{ transform: `translate(${panX}px, ${panY}px) scale(${zoom})` }}>
         <canvas ref={canvasRef} width={width} height={height} className="pixel-canvas"
           style={pickingColor ? { cursor: 'crosshair' } : undefined}
           aria-label={pickingColor ? 'Shared pixel canvas. Use the coordinate inputs below to pick a color.' :

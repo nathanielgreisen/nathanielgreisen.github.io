@@ -7,6 +7,7 @@ import { parseColor } from '../palette';
 import type { Color } from '../palette';
 import type { CanvasInfo } from '../types';
 import CanvasView from './CanvasView';
+import type { CanvasTool } from './CanvasView';
 import History from './History';
 import Leaderboard from './Leaderboard';
 import Palette from './Palette';
@@ -16,7 +17,7 @@ export default function Board() {
   const { canvasRef, status, ready, emptyPixels, accept, resync } = useCanvas();
   const [info, setInfo] = useState<CanvasInfo | null>(null);
   const [color, setColor] = useState<Color>('#FF4500');
-  const [pickingColor, setPickingColor] = useState(false);
+  const [tool, setTool] = useState<CanvasTool>('pen');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
@@ -27,7 +28,8 @@ export default function Board() {
   const [title, setTitle] = useState('');
   const remaining = Math.max(0, Math.ceil((deadline - clock) / 1000));
   const disabled = !session || !ready || !info || busy || remaining > 0;
-  const pixelSelectionDisabled = pickingColor ? !ready : disabled;
+  const pickingColor = tool === 'eyedropper';
+  const pixelSelectionDisabled = tool === 'zoom' || (pickingColor ? !ready : disabled);
 
   useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 200);
@@ -72,7 +74,7 @@ export default function Board() {
 
   function selectColor(value: Color) {
     setColor(value);
-    setPickingColor(false);
+    if (pickingColor) setTool('pen');
   }
 
   function selectPixel(px: number, py: number) {
@@ -135,8 +137,6 @@ export default function Board() {
     <div className="controls">
       <button onClick={resync}>Reload canvas</button>
       <button onClick={exportPng} disabled={!ready}>Download PNG</button>
-      <button type="button" aria-pressed={pickingColor} disabled={!ready && !pickingColor}
-        onClick={() => setPickingColor(value => !value)}>Eyedropper</button>
     </div>
     <p>{!session ? 'Sign in to place pixels. Viewing is public.' :
       remaining > 0 ? `Next placement in ${remaining}s.` : 'Ready to place a pixel.'}</p>
@@ -145,15 +145,16 @@ export default function Board() {
     <div className="board-layout">
       <CanvasView canvasRef={canvasRef} width={info?.width ?? 100}
         height={info?.height ?? 100} disabled={pixelSelectionDisabled}
-        pickingColor={pickingColor} onSelectPixel={selectPixel} />
+        tool={tool} canPickColor={ready} onToolChange={setTool} onSelectPixel={selectPixel} />
       <div>
         <Leaderboard />
         <p>Empty pixels: <strong>{emptyPixels?.toLocaleString() ?? '—'}</strong></p>
       </div>
     </div>
     <form onSubmit={event => { event.preventDefault(); selectPixel(x, y); }}>
-      <p>{pickingColor ? 'Keyboard alternative: enter a coordinate to pick its color.' :
-        'Keyboard alternative: enter a coordinate and place the selected color.'}</p>
+      <p>{tool === 'zoom' ? 'Choose Pen or Eyedropper to use the coordinate inputs.' :
+        pickingColor ? 'Keyboard alternative: enter a coordinate to pick its color.' :
+          'Keyboard alternative: enter a coordinate and place the selected color.'}</p>
       <label>X <input type="number" required min={0} max={(info?.width ?? 100) - 1}
         step={1} value={x} onChange={e => setX(e.target.valueAsNumber)} /></label>
       <label>Y <input type="number" required min={0} max={(info?.height ?? 100) - 1}
