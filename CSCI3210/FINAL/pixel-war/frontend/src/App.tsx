@@ -5,11 +5,32 @@ import { backendConfigured } from './deployment';
 
 export default function App() {
   const { session } = useAuth();
-  return <main>
-    <h1>r/place copy</h1>
-    {backendConfigured ? <>
-      <AuthPanel />
-      <Board key={session?.token ?? 'guest'} />
-    </> : <p role="status">This canvas is not connected to its server yet. Please check back soon.</p>}
-  </main>;
+  return <>
+    <header className="site-header page-width">
+      <a className="site-home" href="https://greisen.dev/">Nathaniel Greisen</a>
+      <nav aria-label="Main navigation">
+        <a href="https://greisen.dev/projects/">Projects</a>
+        <a href="https://greisen.dev/notes/">Notes</a>
+        <a href="https://github.com/nathanielgreisen">GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <section className="project-intro" aria-labelledby="page-title">
+        <div className="page-width">
+          <h1 id="page-title">Pixel War</h1>
+          <p>CSCI 3210 final project</p>
+        </div>
+      </section>
+      <div className="project-content page-width">
+        {backendConfigured ? <>
+          <AuthPanel />
+          <Board key={session?.token ?? 'guest'} />
+        </> : <p role="status">This canvas is not connected to its server yet. Please check back soon.</p>}
+      </div>
+    </main>
+    <footer className="site-footer page-width">
+      <a href="mailto:nathaniel@greisen.dev">nathaniel@greisen.dev</a>
+      <a href="https://www.linkedin.com/in/nathanielgreisen/">LinkedIn</a>
+    </footer>
+  </>;
 }

@@ -13,10 +13,14 @@ export default function History() {
     finally { setBusy(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);
-  return <section aria-label="Audit history">
-    <h2>Placement history</h2>
-    <button onClick={() => void load()} disabled={busy}>Refresh history</button>
-    <p role="status">{message}</p>
+  return <section className="placement-history" aria-label="Audit history">
+    <div className="history-heading">
+      <div>
+        <h2>Placement history</h2>
+        <p role="status">{message}</p>
+      </div>
+      <button onClick={() => void load()} disabled={busy}>Refresh history</button>
+    </div>
     <div className="table-scroll"><table>
       <caption>Accepted placements, newest first</caption>
       <thead><tr><th>Version</th><th>User</th><th>Coordinate</th><th>Color</th><th>Time</th></tr></thead>

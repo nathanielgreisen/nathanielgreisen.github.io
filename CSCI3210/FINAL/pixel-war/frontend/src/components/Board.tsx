@@ -139,42 +139,53 @@ export default function Board() {
     } finally { setBusy(false); }
   }
 
-  return <section aria-label="Pixel board">
-    <h2>{info?.title ?? 'Pixel War'}</h2>
-    <p role="status">Connection: {status}</p>
-    <div className="controls">
-      <button onClick={resync}>Reload canvas</button>
-      <button onClick={exportPng} disabled={!ready}>Download PNG</button>
-    </div>
-    <p>{!session ? 'Sign in to place pixels. Viewing is public.' :
-      remaining > 0 ? `Next placement in ${remaining}s.` : 'Ready to place a pixel.'}</p>
-    <p role="status" aria-live="polite">{message}</p>
-    <Palette color={color} onChange={selectColor} />
-    <div className="board-layout">
-      <CanvasView canvasRef={canvasRef} width={info?.width ?? 100}
-        height={info?.height ?? 100} disabled={pixelSelectionDisabled}
-        tool={tool} ready={ready} onToolChange={setTool} onSelectPixel={selectPixel}
-        historyLink={inspectingHistory && historyPixel ? `#${historyId}` : undefined} />
+  return <section className="board" aria-label="Pixel board">
+    <div className="board-heading">
       <div>
+        <h2>{info?.title && info.title !== 'Pixel War' ? info.title : 'Canvas'}</h2>
+        <div className="board-status">
+          <p role="status">Connection: {status}</p>
+          <p>{!session ? 'Sign in to place pixels. Viewing is public.' :
+            remaining > 0 ? `Next placement in ${remaining}s.` : 'Ready to place a pixel.'}</p>
+        </div>
+      </div>
+      <div className="controls">
+        <button onClick={resync}>Reload canvas</button>
+        <button onClick={exportPng} disabled={!ready}>Download PNG</button>
+      </div>
+    </div>
+    <p className="board-message" role="status" aria-live="polite">{message}</p>
+    <div className="board-layout">
+      <section className="board-colors" aria-labelledby="colors-title">
+        <h3 id="colors-title">Colors</h3>
+        <Palette color={color} onChange={selectColor} />
+      </section>
+      <div className="board-canvas">
+        <CanvasView canvasRef={canvasRef} width={info?.width ?? 100}
+          height={info?.height ?? 100} disabled={pixelSelectionDisabled}
+          tool={tool} ready={ready} onToolChange={setTool} onSelectPixel={selectPixel}
+          historyLink={inspectingHistory && historyPixel ? `#${historyId}` : undefined} />
+        <form className="coordinate-form" onSubmit={event => { event.preventDefault(); selectPixel(x, y); }}>
+          <p>{tool === 'zoom' ? 'Choose Pen, Eyedropper, or History to use the coordinate inputs.' :
+            inspectingHistory ? 'Keyboard alternative: enter a coordinate to view its history.' :
+            pickingColor ? 'Keyboard alternative: enter a coordinate to pick its color.' :
+              'Keyboard alternative: enter a coordinate and place the selected color.'}</p>
+          <label>X <input type="number" required min={0} max={(info?.width ?? 100) - 1}
+            step={1} value={x} onChange={e => setX(e.target.valueAsNumber)} /></label>
+          <label>Y <input type="number" required min={0} max={(info?.height ?? 100) - 1}
+            step={1} value={y} onChange={e => setY(e.target.valueAsNumber)} /></label>
+          <button disabled={pixelSelectionDisabled}>{inspectingHistory ? 'View history' :
+            pickingColor ? 'Pick color' : 'Place pixel'}</button>
+        </form>
+      </div>
+      <div className="board-activity">
         {inspectingHistory && historyPixel && <PixelHistory key={`${historyPixel.x},${historyPixel.y}`}
           id={historyId} pixel={historyPixel} />}
         <Leaderboard />
-        <p>Empty pixels: <strong>{emptyPixels?.toLocaleString() ?? '—'}</strong></p>
+        <p className="empty-pixels">Empty pixels: <strong>{emptyPixels?.toLocaleString() ?? '—'}</strong></p>
       </div>
     </div>
-    <form onSubmit={event => { event.preventDefault(); selectPixel(x, y); }}>
-      <p>{tool === 'zoom' ? 'Choose Pen, Eyedropper, or History to use the coordinate inputs.' :
-        inspectingHistory ? 'Keyboard alternative: enter a coordinate to view its history.' :
-        pickingColor ? 'Keyboard alternative: enter a coordinate to pick its color.' :
-          'Keyboard alternative: enter a coordinate and place the selected color.'}</p>
-      <label>X <input type="number" required min={0} max={(info?.width ?? 100) - 1}
-        step={1} value={x} onChange={e => setX(e.target.valueAsNumber)} /></label>
-      <label>Y <input type="number" required min={0} max={(info?.height ?? 100) - 1}
-        step={1} value={y} onChange={e => setY(e.target.valueAsNumber)} /></label>
-      <button disabled={pixelSelectionDisabled}>{inspectingHistory ? 'View history' :
-        pickingColor ? 'Pick color' : 'Place pixel'}</button>
-    </form>
-    {info?.can_rename && <form onSubmit={event => void rename(event)}>
+    {info?.can_rename && <form className="rename-form" onSubmit={event => void rename(event)}>
       <label>Canvas title <input required maxLength={80} value={title}
         onChange={e => setTitle(e.target.value)} /></label>
       <button disabled={busy}>Rename canvas</button>

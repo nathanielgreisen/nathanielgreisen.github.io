@@ -48,7 +48,11 @@ function Intro({ title, children, home = false }) {
   );
 }
 
-const projectsMessage = "I will put projects here soon! :)";
+const finalProject = {
+  title: "FINAL — Pixel War",
+  href: "/CSCI3210/FINAL/",
+  description: "A shared pixel canvas for my CSCI 3210 final project.",
+};
 const notesMessage = "I will put notes here soon! :)";
 
 function Home() {
@@ -58,15 +62,17 @@ function Home() {
 
       <section className="projects page-width" id="projects" aria-labelledby="projects-heading">
         <h2 id="projects-heading">Projects</h2>
-        <p>{projectsMessage}</p>
-        <p><a href="/CSCI3210/FINAL/">FINAL — Pixel War</a></p>
+        <p>
+          <a href={finalProject.href}>{finalProject.title}</a><br />
+          {finalProject.description}
+        </p>
       </section>
     </main>
   );
 }
 
 const placeholders = {
-  projects: { title: "Projects", message: projectsMessage },
+  projects: { title: "Projects", message: finalProject.description },
   notes: { title: "Notes", message: notesMessage },
 };
 
@@ -82,7 +88,7 @@ export function Site({ page, mount }) {
       {home ? <Home /> : (
         <main className="page-width">
           <Intro title={placeholder.title}>{placeholder.message}</Intro>
-          {page === "projects" && <p><a href="/CSCI3210/FINAL/">FINAL — Pixel War</a></p>}
+          {page === "projects" && <p><a href={finalProject.href}>{finalProject.title}</a></p>}
         </main>
       )}
       <Footer />

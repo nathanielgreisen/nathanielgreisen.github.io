@@ -142,16 +142,9 @@ export default function CanvasView({
   const gridLine = `rgba(0, 0, 0, 0.14) ${0.75 / zoom}px, transparent 0`;
 
   return <div onKeyDown={zoomWithKeys}>
-    <p aria-live="polite">{zooming ? 'Click to zoom in. Shift-click to zoom out. Scroll, pinch, or use + and − to zoom.' :
+    <p className="tool-instructions" aria-live="polite">{zooming ? 'Click to zoom in. Shift-click to zoom out. Scroll, pinch, or use + and − to zoom.' :
       inspectingHistory ? 'Click a pixel to view its history.' :
       pickingColor ? 'Click a pixel to pick its color.' : 'Click to place.'}{' '}Drag to pan.</p>
-    <div className="controls" aria-label="Canvas navigation">
-      <button type="button" onClick={() => shift(50, 0)} aria-label="Move canvas right">Right</button>
-      <button type="button" onClick={() => shift(-50, 0)} aria-label="Move canvas left">Left</button>
-      <button type="button" onClick={() => shift(0, -50)} aria-label="Move canvas up">Up</button>
-      <button type="button" onClick={() => shift(0, 50)} aria-label="Move canvas down">Down</button>
-      <button type="button" onClick={() => setView(initialView)}>Reset view</button>
-    </div>
     <div className="canvas-tools" role="group" aria-label="Canvas tools">
       <span>Tools</span>
       <button type="button" aria-pressed={tool === 'pen'} onClick={() => onToolChange('pen')}>Pen</button>
@@ -179,6 +172,13 @@ export default function CanvasView({
           backgroundSize: `${100 / width}% ${100 / height}%`,
         }} />
       </div>
+    </div>
+    <div className="controls canvas-navigation" role="group" aria-label="Canvas navigation">
+      <button type="button" onClick={() => shift(-50, 0)} aria-label="Move canvas left">←</button>
+      <button type="button" onClick={() => shift(0, -50)} aria-label="Move canvas up">↑</button>
+      <button type="button" onClick={() => shift(0, 50)} aria-label="Move canvas down">↓</button>
+      <button type="button" onClick={() => shift(50, 0)} aria-label="Move canvas right">→</button>
+      <button type="button" onClick={() => setView(initialView)}>Reset view</button>
     </div>
   </div>;
 }

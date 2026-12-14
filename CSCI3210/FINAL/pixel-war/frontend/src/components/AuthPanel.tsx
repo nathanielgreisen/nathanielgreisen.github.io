@@ -28,9 +28,9 @@ export default function AuthPanel() {
     catch (error: unknown) { setMessage(errorMessage(error)); }
     finally { setBusy(false); }
   }
-  return <section aria-label="Account">
-    {session ? <p>Signed in as {session.username}.{' '}
-      <button disabled={busy} onClick={() => void logout()}>Sign out</button></p> :
+  return <section className="account" aria-label="Account">
+    {session ? <div className="account-session"><p>Signed in as <strong>{session.username}</strong>.</p>
+      <button disabled={busy} onClick={() => void logout()}>Sign out</button></div> :
       <form onSubmit={event => void submit(event)}>
         <label>Email <input type="email" required autoComplete="email" value={email}
           onChange={e => setEmail(e.target.value)} /></label>
@@ -46,6 +46,6 @@ export default function AuthPanel() {
         </select></label>
         <button disabled={busy}>{busy ? 'Working…' : mode === 'login' ? 'Sign in' : 'Register'}</button>
       </form>}
-    <p role="status">{message}</p>
+    <p className="account-message" role="status">{message}</p>
   </section>;
 }
