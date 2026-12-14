@@ -6,10 +6,10 @@ interface Drag {
   originalX: number; originalY: number; moved: boolean;
 }
 
-export default function CanvasView({ canvasRef, width, height, disabled, onPlace }: {
+export default function CanvasView({ canvasRef, width, height, disabled, pickingColor, onSelectPixel }: {
   canvasRef: RefObject<HTMLCanvasElement | null>;
-  width: number; height: number; disabled: boolean;
-  onPlace: (x: number, y: number) => void;
+  width: number; height: number; disabled: boolean; pickingColor: boolean;
+  onSelectPixel: (x: number, y: number) => void;
 }) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -42,7 +42,7 @@ export default function CanvasView({ canvasRef, width, height, disabled, onPlace
     const rect = canvasRef.current.getBoundingClientRect();
     const x = Math.floor((event.clientX - rect.left) * width / rect.width);
     const y = Math.floor((event.clientY - rect.top) * height / rect.height);
-    if (x >= 0 && y >= 0 && x < width && y < height) onPlace(x, y);
+    if (x >= 0 && y >= 0 && x < width && y < height) onSelectPixel(x, y);
   }
   function shift(x: number, y: number) { setPan(value => ({ x: value.x + x, y: value.y + y })); }
 
@@ -50,7 +50,8 @@ export default function CanvasView({ canvasRef, width, height, disabled, onPlace
   const gridLine = `rgba(0, 0, 0, 0.14) ${0.75 / zoom}px, transparent 0`;
 
   return <div>
-    <p>Click to place. Drag to pan. Use the wheel or buttons to zoom.</p>
+    <p aria-live="polite">{pickingColor ? 'Click a pixel to pick its color.' : 'Click to place.'}{' '}
+      Drag to pan. Use the wheel or buttons to zoom.</p>
     <div className="controls" aria-label="Canvas navigation">
       <button type="button" onClick={() => changeZoom(1.25)} aria-label="Zoom in">+</button>
       <button type="button" onClick={() => changeZoom(0.8)} aria-label="Zoom out">−</button>
@@ -67,7 +68,9 @@ export default function CanvasView({ canvasRef, width, height, disabled, onPlace
       <div className="canvas-transform"
         style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
         <canvas ref={canvasRef} width={width} height={height} className="pixel-canvas"
-          aria-label="Shared pixel canvas. Use coordinate inputs below for keyboard placement." />
+          style={pickingColor ? { cursor: 'crosshair' } : undefined}
+          aria-label={pickingColor ? 'Shared pixel canvas. Use the coordinate inputs below to pick a color.' :
+            'Shared pixel canvas. Use coordinate inputs below for keyboard placement.'} />
         <div className="pixel-grid" aria-hidden="true" style={{
           backgroundImage: `linear-gradient(to right, ${gridLine}), linear-gradient(to bottom, ${gridLine})`,
           backgroundSize: `${100 / width}% ${100 / height}%`,

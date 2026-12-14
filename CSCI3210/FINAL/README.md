@@ -4,6 +4,9 @@ The project can be found on my GitHub [here.](https://github.com/nathanielgreise
 
 The project can also be viewed directly on my website [here.](https://greisen.dev/CSCI3210/FINAL/)
 
+These are the new, 15 features I added for the final:
+1. Users can use the eyedropper to select the color of any pixel on the canvas.
+
 These are the original 15 features that I added for the midterm:
 1. Users can create their own accounts
 2. Users can reload the canvas at any time to ensure what they are seeing is fully up to date

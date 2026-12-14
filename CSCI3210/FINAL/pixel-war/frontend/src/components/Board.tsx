@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { api, ApiError, errorMessage } from '../api';
 import { useAuth } from '../auth';
 import { useCanvas } from '../useCanvas';
+import { PALETTE } from '../palette';
 import type { Color } from '../palette';
 import type { CanvasInfo } from '../types';
 import CanvasView from './CanvasView';
@@ -15,6 +16,7 @@ export default function Board() {
   const { canvasRef, status, ready, emptyPixels, accept, resync } = useCanvas();
   const [info, setInfo] = useState<CanvasInfo | null>(null);
   const [color, setColor] = useState<Color>('#FF4500');
+  const [pickingColor, setPickingColor] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
@@ -25,6 +27,7 @@ export default function Board() {
   const [title, setTitle] = useState('');
   const remaining = Math.max(0, Math.ceil((deadline - clock) / 1000));
   const disabled = !session || !ready || !info || busy || remaining > 0;
+  const pixelSelectionDisabled = pickingColor ? !ready : disabled;
 
   useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 200);
@@ -67,6 +70,36 @@ export default function Board() {
     } finally { inFlight.current = false; setBusy(false); }
   }
 
+  function selectColor(value: Color) {
+    setColor(value);
+    setPickingColor(false);
+  }
+
+  function selectPixel(px: number, py: number) {
+    if (pixelSelectionDisabled) return;
+    if (!pickingColor) {
+      void place(px, py);
+      return;
+    }
+    const canvas = canvasRef.current;
+    if (!canvas || !Number.isInteger(px) || !Number.isInteger(py) ||
+        px < 0 || py < 0 || px >= canvas.width || py >= canvas.height) {
+      setMessage('Choose integer coordinates inside the canvas.');
+      return;
+    }
+    const data = canvas.getContext('2d')?.getImageData(px, py, 1, 1).data;
+    const hex = data?.[3] === 255
+      ? `#${Array.from(data.subarray(0, 3), channel => channel.toString(16).padStart(2, '0')).join('').toUpperCase()}`
+      : null;
+    const pickedColor = PALETTE.find(value => value === hex);
+    if (!pickedColor) {
+      setMessage('Could not read that pixel’s color.');
+      return;
+    }
+    selectColor(pickedColor);
+    setMessage(`Picked ${pickedColor}.`);
+  }
+
   function exportPng() {
     if (!ready || !canvasRef.current) return;
     canvasRef.current.toBlob(blob => {
@@ -102,27 +135,30 @@ export default function Board() {
     <div className="controls">
       <button onClick={resync}>Reload canvas</button>
       <button onClick={exportPng} disabled={!ready}>Download PNG</button>
+      <button type="button" aria-pressed={pickingColor} disabled={!ready && !pickingColor}
+        onClick={() => setPickingColor(value => !value)}>Eyedropper</button>
     </div>
     <p>{!session ? 'Sign in to place pixels. Viewing is public.' :
       remaining > 0 ? `Next placement in ${remaining}s.` : 'Ready to place a pixel.'}</p>
     <p role="status" aria-live="polite">{message}</p>
-    <Palette color={color} onChange={setColor} />
+    <Palette color={color} onChange={selectColor} />
     <div className="board-layout">
       <CanvasView canvasRef={canvasRef} width={info?.width ?? 100}
-        height={info?.height ?? 100} disabled={disabled}
-        onPlace={(px, py) => void place(px, py)} />
+        height={info?.height ?? 100} disabled={pixelSelectionDisabled}
+        pickingColor={pickingColor} onSelectPixel={selectPixel} />
       <div>
         <Leaderboard />
         <p>Empty pixels: <strong>{emptyPixels?.toLocaleString() ?? '—'}</strong></p>
       </div>
     </div>
-    <form onSubmit={event => { event.preventDefault(); void place(x, y); }}>
-      <p>Keyboard alternative: enter a coordinate and place the selected color.</p>
+    <form onSubmit={event => { event.preventDefault(); selectPixel(x, y); }}>
+      <p>{pickingColor ? 'Keyboard alternative: enter a coordinate to pick its color.' :
+        'Keyboard alternative: enter a coordinate and place the selected color.'}</p>
       <label>X <input type="number" required min={0} max={(info?.width ?? 100) - 1}
         step={1} value={x} onChange={e => setX(e.target.valueAsNumber)} /></label>
       <label>Y <input type="number" required min={0} max={(info?.height ?? 100) - 1}
         step={1} value={y} onChange={e => setY(e.target.valueAsNumber)} /></label>
-      <button disabled={disabled}>Place pixel</button>
+      <button disabled={pixelSelectionDisabled}>{pickingColor ? 'Pick color' : 'Place pixel'}</button>
     </form>
     {info?.can_rename && <form onSubmit={event => void rename(event)}>
       <label>Canvas title <input required maxLength={80} value={title}
