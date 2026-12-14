@@ -24,21 +24,13 @@ export default function Board() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
-  const [deadline, setDeadline] = useState(() => Date.now() + (session?.retry_after ?? 0) * 1000);
-  const [clock, setClock] = useState(() => Date.now());
   const [x, setX] = useState(0);
   const [y, setY] = useState(0);
   const [title, setTitle] = useState('');
-  const remaining = Math.max(0, Math.ceil((deadline - clock) / 1000));
-  const disabled = !session || !ready || !info || busy || remaining > 0;
+  const disabled = !session || !ready || !info || busy;
   const pickingColor = tool === 'eyedropper';
   const inspectingHistory = tool === 'history';
   const pixelSelectionDisabled = tool === 'zoom' || (tool === 'pen' ? disabled : !ready);
-
-  useEffect(() => {
-    const timer = setInterval(() => setClock(Date.now()), 200);
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -62,15 +54,9 @@ export default function Board() {
     try {
       const result = await api.place({ x: px, y: py, color });
       accept(result.event);
-      setDeadline(result.retry_after > 0 ? Date.now() + result.retry_after * 1000 : 0);
-      setClock(Date.now());
       setMessage(result.realtime ? 'Pixel saved.' : 'Pixel saved; live delivery is recovering.');
     } catch (error: unknown) {
       setMessage(errorMessage(error));
-      if (error instanceof ApiError && error.status === 429) {
-        setDeadline(Date.now() + Math.max(1, error.retryAfter) * 1000);
-        setClock(Date.now());
-      }
       if (error instanceof ApiError && error.status === 401) clear();
       resync();
     } finally { inFlight.current = false; setBusy(false); }
@@ -145,8 +131,7 @@ export default function Board() {
         <h2>{info?.title && info.title !== 'Pixel War' ? info.title : 'Canvas'}</h2>
         <div className="board-status">
           <p role="status">Connection: {status}</p>
-          <p>{!session ? 'Sign in to place pixels. Viewing is public.' :
-            remaining > 0 ? `Next placement in ${remaining}s.` : 'Ready to place a pixel.'}</p>
+          <p>{!session ? 'Sign in to place pixels. Viewing is public.' : 'Ready to place a pixel.'}</p>
         </div>
       </div>
       <div className="controls">
@@ -190,6 +175,6 @@ export default function Board() {
         onChange={e => setTitle(e.target.value)} /></label>
       <button disabled={busy}>Rename canvas</button>
     </form>}
-    <History />
+    <History userId={session?.userId} />
   </section>;
 }

@@ -4,7 +4,8 @@ begin;
 
 insert into auth.users (id, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000000901', '{"username":"_migration_check_regular","is_admin":true}'),
-  ('00000000-0000-4000-8000-000000000902', '{"username":"_migration_check_admin"}');
+  ('00000000-0000-4000-8000-000000000902', '{"username":"_migration_check_admin"}'),
+  ('00000000-0000-4000-8000-000000000903', '{"username":"_migration_check_new"}');
 
 do $$ begin
   assert not (select is_admin from pixel_war_private.members
@@ -13,22 +14,25 @@ end $$;
 
 update pixel_war_private.members set is_admin = true
 where id = '00000000-0000-4000-8000-000000000902';
+update pixel_war_private.members set next_place_at = now() + interval '1 day'
+where id = '00000000-0000-4000-8000-000000000901';
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000901', true);
 set local role authenticated;
 
 do $$
-declare result jsonb;
+declare result jsonb; next_result jsonb;
 begin
+  assert (public.pixel_war_identity()->>'retry_after')::integer = 0, 'Old cooldown blocked the account';
+  assert (public.pixel_war_canvas()->>'cooldown_seconds')::integer = 0, 'Canvas still advertises a cooldown';
   result := public.pixel_war_place(0, 0, '#12aB34');
-  assert (result->>'retry_after')::integer > 0, 'Regular cooldown missing';
+  assert (result->>'retry_after')::integer = 0, 'Regular account received a cooldown';
   assert result->'event'->>'color' = '#12AB34', 'Custom placement color was not normalized';
   assert public.pixel_war_snapshot()->'pixels' @> '[{"x":0,"y":0,"color":"#12AB34"}]',
     'Custom color is missing from the snapshot';
   assert public.pixel_war_history()->0->>'color' = '#12AB34', 'Custom color is missing from history';
-  begin
-    perform public.pixel_war_place(1, 0, '#000000');
-    raise exception 'Cooldown was bypassed';
-  exception when sqlstate 'PT429' then null; end;
+  next_result := public.pixel_war_place(1, 0, '#000000');
+  assert (next_result->'event'->>'version')::bigint = (result->'event'->>'version')::bigint + 1,
+    'Regular account could not place consecutively';
   begin
     perform public.pixel_war_place(1001, 0, '#000000');
     raise exception 'Invalid coordinate was accepted';
@@ -66,10 +70,24 @@ begin
   assert jsonb_array_length(public.pixel_war_leaderboard()) <= 10, 'Leaderboard limit exceeded';
 end $$;
 
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000903', true);
+do $$
+declare first_result jsonb; second_result jsonb;
+begin
+  first_result := public.pixel_war_place(2, 0, '#FFFFFF');
+  second_result := public.pixel_war_place(3, 0, '#000000');
+  assert (second_result->'event'->>'version')::bigint = (first_result->'event'->>'version')::bigint + 1,
+    'New account could not place consecutively';
+  assert (select count(*) from public.pixel_war_placements
+    where user_id = '00000000-0000-4000-8000-000000000903') = 2,
+    'New account history did not return its own placements';
+end $$;
+
 reset role;
 do $$ begin
   assert (select count(*) from public.pixel_war_placements where user_id in
-    ('00000000-0000-4000-8000-000000000901', '00000000-0000-4000-8000-000000000902')) = 3,
+    ('00000000-0000-4000-8000-000000000901', '00000000-0000-4000-8000-000000000902',
+     '00000000-0000-4000-8000-000000000903')) = 6,
     'Audit entries missing';
   assert exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime'
     and schemaname = 'public' and tablename = 'pixel_war_placements'), 'Realtime is not enabled';
@@ -89,4 +107,4 @@ do $$ begin
 end $$;
 
 rollback;
-select 'PASS: permissions, validation, cooldowns, admin bypass, audit, and Realtime; test data rolled back.' as result;
+select 'PASS: permissions, validation, consecutive placements, admin rename, audit, and Realtime; test data rolled back.' as result;

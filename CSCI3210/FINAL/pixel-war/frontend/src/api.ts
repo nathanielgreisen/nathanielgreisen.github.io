@@ -4,13 +4,11 @@ import type { Pixel, Session } from './types';
 
 export class ApiError extends Error {
   status: number;
-  retryAfter: number;
 
-  constructor(status: number, message: string, retryAfter = 0) {
+  constructor(status: number, message: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
-    this.retryAfter = retryAfter;
   }
 }
 
@@ -19,7 +17,7 @@ async function rpc(name: string, args: Record<string, unknown> = {}): Promise<un
   if (error) {
     const status = error.code.startsWith('PT') ? Number(error.code.slice(2)) :
       error.code === '42501' ? 403 : error.code === '22P02' ? 400 : 503;
-    throw new ApiError(status, error.message, Number(error.details) || 0);
+    throw new ApiError(status, error.message);
   }
   return data;
 }
@@ -30,7 +28,15 @@ async function currentSession(): Promise<Session | null> {
   if (!data.session) return null;
   const identity = await rpc('pixel_war_identity');
   if (!identity || typeof identity !== 'object') throw new Error('Account profile is unavailable.');
-  return readSession({ ...identity, token: data.session.access_token });
+  return readSession({ ...identity, token: data.session.access_token, userId: data.session.user.id });
+}
+
+const historyColumns = 'id,x,y,color,version,username,created_at';
+const historyPageSize = 50;
+
+function readHistoryPage(data: unknown) {
+  const rows = readHistory(data);
+  return { rows: rows.slice(0, historyPageSize), hasMore: rows.length > historyPageSize };
 }
 
 export const api = {
@@ -61,16 +67,22 @@ export const api = {
     p_x: pixel.x, p_y: pixel.y, p_color: pixel.color,
   })),
   leaderboard: async () => readLeaderboard(await rpc('pixel_war_leaderboard')),
-  history: async () => readHistory(await rpc('pixel_war_history')),
-  pixelHistory: async (x: number, y: number, afterVersion: number, signal: AbortSignal) => {
-    const pageSize = 50;
-    const { data, error } = await supabase.from('pixel_war_placements')
-      .select('id,x,y,color,version,username,created_at')
-      .eq('canvas_id', 1).eq('x', x).eq('y', y).gt('version', afterVersion)
-      .order('version', { ascending: true }).limit(pageSize + 1).abortSignal(signal);
+  history: async (signal: AbortSignal, userId?: string, beforeVersion?: number) => {
+    let query = supabase.from('pixel_war_placements').select(historyColumns).eq('canvas_id', 1);
+    if (userId) query = query.eq('user_id', userId);
+    if (beforeVersion !== undefined) query = query.lt('version', beforeVersion);
+    const { data, error } = await query.order('version', { ascending: false })
+      .limit(historyPageSize + 1).abortSignal(signal);
     if (error) throw new Error(error.message);
-    const rows = readHistory(data);
-    return { rows: rows.slice(0, pageSize), hasMore: rows.length > pageSize };
+    return readHistoryPage(data);
+  },
+  pixelHistory: async (x: number, y: number, afterVersion: number, signal: AbortSignal) => {
+    const { data, error } = await supabase.from('pixel_war_placements')
+      .select(historyColumns)
+      .eq('canvas_id', 1).eq('x', x).eq('y', y).gt('version', afterVersion)
+      .order('version', { ascending: true }).limit(historyPageSize + 1).abortSignal(signal);
+    if (error) throw new Error(error.message);
+    return readHistoryPage(data);
   },
   rename: async (title: string) => readCanvas(await rpc('pixel_war_rename', { p_title: title })),
 };

@@ -385,7 +385,8 @@ button:disabled { cursor: not-allowed; opacity: 0.48; }
   opacity: 0.75;
 }
 
-.canvas-tools button[aria-pressed="true"] {
+.canvas-tools button[aria-pressed="true"],
+.history-scope button[aria-pressed="true"] {
   border-color: var(--text);
   background: var(--text);
   color: var(--paper);
@@ -503,6 +504,7 @@ th { color: var(--muted); }
 }
 
 .history-heading p { color: var(--muted); font-size: 14px; }
+.history-more { margin-top: 12px; }
 
 @media (max-width: 780px) {
   .board-layout {

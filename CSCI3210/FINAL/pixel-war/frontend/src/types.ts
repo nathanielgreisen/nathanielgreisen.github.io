@@ -10,11 +10,11 @@ export interface Snapshot {
 }
 export interface CanvasInfo {
   id: number; title: string; width: number; height: number;
-  cooldown_seconds: number; can_rename: boolean;
+  can_rename: boolean;
 }
-export interface Session { token: string; username: string; retry_after: number }
+export interface Session { token: string; userId: string; username: string }
 export interface PlacementResult {
-  event: PixelEvent; retry_after: number; realtime: boolean;
+  event: PixelEvent; realtime: boolean;
 }
 export interface HistoryEntry extends Pixel {
   id: number; username: string; version: number; created_at: string;
@@ -74,21 +74,19 @@ export function readSnapshot(value: unknown): Snapshot {
 export function readCanvas(value: unknown): CanvasInfo {
   const v = object(value);
   return { id: integer(v.id), title: text(v.title), width: integer(v.width),
-    height: integer(v.height), cooldown_seconds: integer(v.cooldown_seconds),
-    can_rename: boolean(v.can_rename) };
+    height: integer(v.height), can_rename: boolean(v.can_rename) };
 }
 export function readSession(value: unknown): Session {
   const session = object(value);
   return {
     username: text(session.username),
-    retry_after: number(session.retry_after),
+    userId: text(session.userId),
     token: text(session.token),
   };
 }
 export function readPlacement(value: unknown): PlacementResult {
   const v = object(value);
-  return { event: readEvent(v.event), retry_after: number(v.retry_after),
-    realtime: boolean(v.realtime) };
+  return { event: readEvent(v.event), realtime: boolean(v.realtime) };
 }
 export function readHistory(value: unknown): HistoryEntry[] {
   return array(value, item => {

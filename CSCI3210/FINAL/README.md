@@ -10,12 +10,14 @@ These are the new, 15 features I added for the final:
 3. Users can enter a six-digit hex code to select an exact color.
 4. Users can switch between the Pen and Eyedropper in the toolbar above the canvas grid. The selected tool is highlighted.
 5. Users can select the Zoom tool to zoom in and out with clicks, scrolling, pinch gestures, or the keyboard.
-6. Users can click a pixel with the History tool to see who changed it, when, and what color they placed. History is read-only and available during placement cooldowns.
+6. Users can click a pixel with the History tool to see who changed it, when, and what color they placed. History is read-only.
 7. Users can press `1` for Pen, `2` for Eyedropper, `3` for Zoom, and `4` for History.
 8. Pixel War matches the main website's dark theme, Arial typography, and navigation, with a canvas and controls that adapt to smaller screens.
 9. Users can open a Settings popup from the right end of the canvas toolbar.
 10. Users can show or hide the canvas grid lines in Settings, and their choice is saved automatically in their browser.
 11. Users can enable a Pen preview in Settings to see their selected color on the pixel under the pointer. The preview is off by default.
+12. All signed-in users can place pixels back to back, including users who create accounts in the future.
+13. Placement History offers All for everyone’s placements and Mine for the signed-in user’s placements. Both views can load older entries.
 
 These are the original 15 features that I added for the midterm:
 1. Users can create their own accounts
