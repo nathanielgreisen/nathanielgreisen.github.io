@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api, ApiError, errorMessage } from '../api';
 import { useAuth } from '../auth';
 import { useCanvas } from '../useCanvas';
 import { parseColor } from '../palette';
 import type { Color } from '../palette';
-import type { CanvasInfo } from '../types';
+import type { CanvasInfo, Pixel } from '../types';
 import CanvasView from './CanvasView';
 import type { CanvasTool } from './CanvasView';
 import History from './History';
 import Leaderboard from './Leaderboard';
 import Palette from './Palette';
+import PixelHistory from './PixelHistory';
 
 export default function Board() {
   const { session, clear } = useAuth();
@@ -18,6 +19,8 @@ export default function Board() {
   const [info, setInfo] = useState<CanvasInfo | null>(null);
   const [color, setColor] = useState<Color>('#FF4500');
   const [tool, setTool] = useState<CanvasTool>('pen');
+  const [historyPixel, setHistoryPixel] = useState<Pick<Pixel, 'x' | 'y'> | null>(null);
+  const historyId = useId();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
@@ -29,7 +32,8 @@ export default function Board() {
   const remaining = Math.max(0, Math.ceil((deadline - clock) / 1000));
   const disabled = !session || !ready || !info || busy || remaining > 0;
   const pickingColor = tool === 'eyedropper';
-  const pixelSelectionDisabled = tool === 'zoom' || (pickingColor ? !ready : disabled);
+  const inspectingHistory = tool === 'history';
+  const pixelSelectionDisabled = tool === 'zoom' || (tool === 'pen' ? disabled : !ready);
 
   useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 200);
@@ -79,7 +83,7 @@ export default function Board() {
 
   function selectPixel(px: number, py: number) {
     if (pixelSelectionDisabled) return;
-    if (!pickingColor) {
+    if (tool === 'pen') {
       void place(px, py);
       return;
     }
@@ -87,6 +91,10 @@ export default function Board() {
     if (!canvas || !Number.isInteger(px) || !Number.isInteger(py) ||
         px < 0 || py < 0 || px >= canvas.width || py >= canvas.height) {
       setMessage('Choose integer coordinates inside the canvas.');
+      return;
+    }
+    if (inspectingHistory) {
+      setHistoryPixel({ x: px, y: py });
       return;
     }
     const data = canvas.getContext('2d')?.getImageData(px, py, 1, 1).data;
@@ -145,21 +153,26 @@ export default function Board() {
     <div className="board-layout">
       <CanvasView canvasRef={canvasRef} width={info?.width ?? 100}
         height={info?.height ?? 100} disabled={pixelSelectionDisabled}
-        tool={tool} canPickColor={ready} onToolChange={setTool} onSelectPixel={selectPixel} />
+        tool={tool} ready={ready} onToolChange={setTool} onSelectPixel={selectPixel}
+        historyLink={inspectingHistory && historyPixel ? `#${historyId}` : undefined} />
       <div>
+        {inspectingHistory && historyPixel && <PixelHistory key={`${historyPixel.x},${historyPixel.y}`}
+          id={historyId} pixel={historyPixel} />}
         <Leaderboard />
         <p>Empty pixels: <strong>{emptyPixels?.toLocaleString() ?? '—'}</strong></p>
       </div>
     </div>
     <form onSubmit={event => { event.preventDefault(); selectPixel(x, y); }}>
-      <p>{tool === 'zoom' ? 'Choose Pen or Eyedropper to use the coordinate inputs.' :
+      <p>{tool === 'zoom' ? 'Choose Pen, Eyedropper, or History to use the coordinate inputs.' :
+        inspectingHistory ? 'Keyboard alternative: enter a coordinate to view its history.' :
         pickingColor ? 'Keyboard alternative: enter a coordinate to pick its color.' :
           'Keyboard alternative: enter a coordinate and place the selected color.'}</p>
       <label>X <input type="number" required min={0} max={(info?.width ?? 100) - 1}
         step={1} value={x} onChange={e => setX(e.target.valueAsNumber)} /></label>
       <label>Y <input type="number" required min={0} max={(info?.height ?? 100) - 1}
         step={1} value={y} onChange={e => setY(e.target.valueAsNumber)} /></label>
-      <button disabled={pixelSelectionDisabled}>{pickingColor ? 'Pick color' : 'Place pixel'}</button>
+      <button disabled={pixelSelectionDisabled}>{inspectingHistory ? 'View history' :
+        pickingColor ? 'Pick color' : 'Place pixel'}</button>
     </form>
     {info?.can_rename && <form onSubmit={event => void rename(event)}>
       <label>Canvas title <input required maxLength={80} value={title}

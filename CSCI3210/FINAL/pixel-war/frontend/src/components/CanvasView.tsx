@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent, RefObject } from 'react';
 
-export type CanvasTool = 'pen' | 'eyedropper' | 'zoom';
+export type CanvasTool = 'pen' | 'eyedropper' | 'zoom' | 'history';
 
 interface Point { x: number; y: number }
 
@@ -28,10 +28,11 @@ function pinchBetween(touches: Map<number, Point>) {
 const initialView = { zoom: 1, x: 0, y: 0 };
 
 export default function CanvasView({
-  canvasRef, width, height, disabled, tool, canPickColor, onToolChange, onSelectPixel,
+  canvasRef, width, height, disabled, tool, ready, historyLink, onToolChange, onSelectPixel,
 }: {
   canvasRef: RefObject<HTMLCanvasElement | null>;
-  width: number; height: number; disabled: boolean; tool: CanvasTool; canPickColor: boolean;
+  width: number; height: number; disabled: boolean; tool: CanvasTool; ready: boolean;
+  historyLink?: string;
   onToolChange: (tool: CanvasTool) => void;
   onSelectPixel: (x: number, y: number) => void;
 }) {
@@ -41,6 +42,7 @@ export default function CanvasView({
   const touches = useRef(new Map<number, Point>());
   const zooming = tool === 'zoom';
   const pickingColor = tool === 'eyedropper';
+  const inspectingHistory = tool === 'history';
 
   const zoomAt = useCallback((factor: number, anchor: Point, destination = anchor) => {
     setView(view => {
@@ -141,6 +143,7 @@ export default function CanvasView({
 
   return <div onKeyDown={zoomWithKeys}>
     <p aria-live="polite">{zooming ? 'Click to zoom in. Shift-click to zoom out. Scroll, pinch, or use + and − to zoom.' :
+      inspectingHistory ? 'Click a pixel to view its history.' :
       pickingColor ? 'Click a pixel to pick its color.' : 'Click to place.'}{' '}Drag to pan.</p>
     <div className="controls" aria-label="Canvas navigation">
       <button type="button" onClick={() => shift(50, 0)} aria-label="Move canvas right">Right</button>
@@ -152,10 +155,13 @@ export default function CanvasView({
     <div className="canvas-tools" role="group" aria-label="Canvas tools">
       <span>Tools</span>
       <button type="button" aria-pressed={tool === 'pen'} onClick={() => onToolChange('pen')}>Pen</button>
-      <button type="button" aria-pressed={pickingColor} disabled={!canPickColor}
+      <button type="button" aria-pressed={pickingColor} disabled={!ready}
         onClick={() => onToolChange('eyedropper')}>Eyedropper</button>
       <button type="button" aria-pressed={zooming} onClick={() => onToolChange('zoom')}>Zoom</button>
+      <button type="button" aria-pressed={inspectingHistory} disabled={!ready}
+        onClick={() => onToolChange('history')}>History</button>
       {zooming && <span>{zoom.toFixed(2)}×</span>}
+      {historyLink && <a href={historyLink}>View pixel history</a>}
     </div>
     <div className="viewport" ref={viewportRef} role="group" aria-label="Canvas view"
       tabIndex={zooming ? 0 : undefined} style={zooming ? { cursor: 'zoom-in' } : undefined}
@@ -164,9 +170,10 @@ export default function CanvasView({
       <div className="canvas-transform"
         style={{ transform: `translate(${panX}px, ${panY}px) scale(${zoom})` }}>
         <canvas ref={canvasRef} width={width} height={height} className="pixel-canvas"
-          style={pickingColor ? { cursor: 'crosshair' } : undefined}
-          aria-label={pickingColor ? 'Shared pixel canvas. Use the coordinate inputs below to pick a color.' :
-            'Shared pixel canvas. Use coordinate inputs below for keyboard placement.'} />
+          style={pickingColor || inspectingHistory ? { cursor: 'crosshair' } : undefined}
+          aria-label={inspectingHistory ? 'Shared pixel canvas. Use the coordinate inputs below to view pixel history.' :
+            pickingColor ? 'Shared pixel canvas. Use the coordinate inputs below to pick a color.' :
+              'Shared pixel canvas. Use coordinate inputs below for keyboard placement.'} />
         <div className="pixel-grid" aria-hidden="true" style={{
           backgroundImage: `linear-gradient(to right, ${gridLine}), linear-gradient(to bottom, ${gridLine})`,
           backgroundSize: `${100 / width}% ${100 / height}%`,

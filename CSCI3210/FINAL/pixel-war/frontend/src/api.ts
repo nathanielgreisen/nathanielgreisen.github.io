@@ -62,6 +62,16 @@ export const api = {
   })),
   leaderboard: async () => readLeaderboard(await rpc('pixel_war_leaderboard')),
   history: async () => readHistory(await rpc('pixel_war_history')),
+  pixelHistory: async (x: number, y: number, afterVersion: number, signal: AbortSignal) => {
+    const pageSize = 50;
+    const { data, error } = await supabase.from('pixel_war_placements')
+      .select('id,x,y,color,version,username,created_at')
+      .eq('canvas_id', 1).eq('x', x).eq('y', y).gt('version', afterVersion)
+      .order('version', { ascending: true }).limit(pageSize + 1).abortSignal(signal);
+    if (error) throw new Error(error.message);
+    const rows = readHistory(data);
+    return { rows: rows.slice(0, pageSize), hasMore: rows.length > pageSize };
+  },
   rename: async (title: string) => readCanvas(await rpc('pixel_war_rename', { p_title: title })),
 };
 
