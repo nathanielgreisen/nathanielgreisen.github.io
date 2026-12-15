@@ -15,7 +15,7 @@ import PixelHistory from './PixelHistory';
 
 export default function Board() {
   const { session, clear } = useAuth();
-  const { canvasRef, status, ready, emptyPixels, accept, resync } = useCanvas();
+  const { canvasRef, status, ready, size: { width, height }, emptyPixels, accept, resync } = useCanvas();
   const [info, setInfo] = useState<CanvasInfo | null>(null);
   const [color, setColor] = useState<Color>('#FF4500');
   const [recentColors, setRecentColors] = useState<Color[]>([]);
@@ -28,7 +28,7 @@ export default function Board() {
   const [x, setX] = useState(0);
   const [y, setY] = useState(0);
   const [title, setTitle] = useState('');
-  const disabled = !session || !ready || !info || busy;
+  const disabled = !session || !ready || busy;
   const pickingColor = tool === 'eyedropper';
   const inspectingHistory = tool === 'history';
   const pixelSelectionDisabled = tool === 'zoom' || (tool === 'pen' ? disabled : !ready);
@@ -72,9 +72,9 @@ export default function Board() {
   }, [session, clear, ready]);
 
   async function place(px: number, py: number) {
-    if (disabled || !session || !info || inFlight.current) return;
+    if (disabled || inFlight.current) return;
     if (!Number.isInteger(px) || !Number.isInteger(py) || px < 0 || py < 0 ||
-        px >= info.width || py >= info.height) {
+        px >= width || py >= height) {
       setMessage('Choose integer coordinates inside the canvas.'); return;
     }
     inFlight.current = true; setBusy(true); setMessage('Saving…');
@@ -160,7 +160,9 @@ export default function Board() {
         <h2>{info?.title && info.title !== 'Pixel War' ? info.title : 'Canvas'}</h2>
         <div className="board-status">
           <p role="status">Connection: {status}</p>
-          <p>{!session ? 'Sign in to place pixels. Viewing is public.' : 'Ready to place a pixel.'}</p>
+          <p>{!session ? 'Sign in to place pixels. Viewing is public.' :
+            !ready ? 'Pixel placement is unavailable until the canvas loads.' :
+              busy ? '' : 'Ready to place a pixel.'}</p>
         </div>
       </div>
       <div className="controls">
@@ -175,8 +177,7 @@ export default function Board() {
         <Palette color={color} recentColors={recentColors} onChange={selectColor} />
       </section>
       <div className="board-canvas">
-        <CanvasView canvasRef={canvasRef} width={info?.width ?? 100}
-          height={info?.height ?? 100} disabled={pixelSelectionDisabled}
+        <CanvasView canvasRef={canvasRef} width={width} height={height} disabled={pixelSelectionDisabled}
           tool={tool} color={color} ready={ready} onToolChange={setTool} onSelectPixel={selectPixel}
           historyLink={inspectingHistory && historyPixel ? `#${historyId}` : undefined} />
         <form className="coordinate-form" onSubmit={event => { event.preventDefault(); selectPixel(x, y); }}>
@@ -184,9 +185,9 @@ export default function Board() {
             inspectingHistory ? 'Keyboard alternative: enter a coordinate to view its history.' :
             pickingColor ? 'Keyboard alternative: enter a coordinate to pick its color.' :
               'Keyboard alternative: enter a coordinate and place the selected color.'}</p>
-          <label>X <input type="number" required min={0} max={(info?.width ?? 100) - 1}
+          <label>X <input type="number" required min={0} max={width - 1}
             step={1} value={x} onChange={e => setX(e.target.valueAsNumber)} /></label>
-          <label>Y <input type="number" required min={0} max={(info?.height ?? 100) - 1}
+          <label>Y <input type="number" required min={0} max={height - 1}
             step={1} value={y} onChange={e => setY(e.target.valueAsNumber)} /></label>
           <button disabled={pixelSelectionDisabled}>{inspectingHistory ? 'View history' :
             pickingColor ? 'Pick color' : 'Place pixel'}</button>

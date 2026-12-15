@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 export default function SettingsPopup({ showGrid, onShowGridChange, showPenPreview, onShowPenPreviewChange }: {
   showGrid: boolean;
@@ -11,14 +11,23 @@ export default function SettingsPopup({ showGrid, onShowGridChange, showPenPrevi
   const trigger = useRef<HTMLButtonElement>(null);
   const gridToggle = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (open) gridToggle.current?.focus();
-  }, [open]);
-
-  function close() {
+  const close = useCallback(() => {
     setOpen(false);
     trigger.current?.focus({ preventScroll: true });
-  }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    gridToggle.current?.focus();
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    }
+    document.addEventListener('keydown', closeOnEscape, true);
+    return () => document.removeEventListener('keydown', closeOnEscape, true);
+  }, [close, open]);
 
   return <div className="canvas-settings">
     <button type="button" ref={trigger} aria-haspopup="dialog" aria-expanded={open}
@@ -26,10 +35,7 @@ export default function SettingsPopup({ showGrid, onShowGridChange, showPenPrevi
       Settings
     </button>
     {open && <div className="settings-popup" id={id} role="dialog" aria-labelledby={`${id}-title`}
-      onKeyDown={event => {
-        event.stopPropagation();
-        if (event.key === 'Escape') close();
-      }}>
+      onKeyDown={event => event.stopPropagation()}>
       <div className="settings-popup-header">
         <h2 id={`${id}-title`}>Settings</h2>
         <button type="button" onClick={close}>Close</button>

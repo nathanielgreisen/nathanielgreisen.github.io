@@ -80,23 +80,19 @@ export const api = {
     return readHistoryPage(data);
   },
   searchHistoryUsernames: async (prefix: string, signal: AbortSignal) => {
-    if (!prefix || prefix.includes('*')) return [];
-    const pattern = `${prefix.replace(/[\\%_]/g, '\\$&')}%`;
-    const usernames = new Set<string>();
-    const pageSize = 250;
-    let after: string | undefined;
+    const usernames: string[] = [];
+    let after: string | null = null;
     while (!signal.aborted) {
-      let query = supabase.from('pixel_war_placements').select('username')
-        .eq('canvas_id', 1).ilike('username', pattern);
-      if (after !== undefined) query = query.gt('username', after);
-      const { data, error } = await query.order('username').limit(pageSize).abortSignal(signal);
+      const { data, error } = await supabase.rpc('pixel_war_search_usernames', {
+        p_prefix: prefix, p_after: after,
+      }).abortSignal(signal);
       if (error) throw new Error(error.message);
       if (data.length === 0) break;
-      for (const row of data) usernames.add(row.username);
-      // Skip repeated placements for the last username before fetching the next page.
+      for (const row of data) usernames.push(row.username);
+      if (data.length < 250) break;
       after = data[data.length - 1].username;
     }
-    return [...usernames];
+    return usernames;
   },
   pixelHistory: async (x: number, y: number, afterVersion: number, signal: AbortSignal) => {
     const { data, error } = await supabase.from('pixel_war_placements')

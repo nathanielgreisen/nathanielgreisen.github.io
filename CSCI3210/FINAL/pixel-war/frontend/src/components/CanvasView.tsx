@@ -264,7 +264,7 @@ export default function CanvasView({
       onPointerCancel={cancel} onLostPointerCapture={cancel}>
       <div className="canvas-transform"
         style={{ transform: `translate(${panX}px, ${panY}px) scale(${zoom})` }}>
-        <canvas ref={canvasRef} width={width} height={height} className="pixel-canvas"
+        <canvas ref={canvasRef} className="pixel-canvas"
           style={pickingColor || inspectingHistory ? { cursor: 'crosshair' } : undefined}
           onPointerEnter={previewAt} onPointerMove={previewAt} onPointerLeave={clearHover}
           aria-label={inspectingHistory ? 'Shared pixel canvas. Use the coordinate inputs below to view pixel history.' :

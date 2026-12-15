@@ -10,6 +10,7 @@ export function useCanvas() {
   const syncRef = useRef<() => void>(() => {});
   const [status, setStatus] = useState('Connecting…');
   const [ready, setReady] = useState(false);
+  const [size, setSize] = useState({ width: 100, height: 100 });
   const [emptyPixels, setEmptyPixels] = useState<number | null>(null);
 
   useEffect(() => {
@@ -33,14 +34,17 @@ export function useCanvas() {
     function drawSnapshot(value: Snapshot) {
       const canvas = canvasRef.current;
       if (!canvas) throw new Error('Canvas element is missing.');
-      canvas.width = value.width; canvas.height = value.height;
+      const { width, height } = value;
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas drawing is unsupported.');
       context.fillStyle = '#FFFFFF';
-      context.fillRect(0, 0, value.width, value.height);
+      context.fillRect(0, 0, width, height);
       coloredPixels.clear();
-      value.pixels.forEach(pixel => paintPixel(context, pixel, value.width));
-      setEmptyPixels(value.width * value.height - coloredPixels.size);
+      value.pixels.forEach(pixel => paintPixel(context, pixel, width));
+      setSize(previous => previous.width === width && previous.height === height ? previous : { width, height });
+      setEmptyPixels(width * height - coloredPixels.size);
     }
 
     function drawEvent(event: PixelEvent) {
@@ -128,5 +132,5 @@ export function useCanvas() {
 
   const accept = useCallback((event: PixelEvent) => acceptRef.current(event), []);
   const resync = useCallback(() => syncRef.current(), []);
-  return { canvasRef, status, ready, emptyPixels, accept, resync };
+  return { canvasRef, status, ready, size, emptyPixels, accept, resync };
 }

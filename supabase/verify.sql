@@ -5,7 +5,10 @@ begin;
 insert into auth.users (id, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000000901', '{"username":"_migration_check_regular","is_admin":true}'),
   ('00000000-0000-4000-8000-000000000902', '{"username":"_migration_check_admin"}'),
-  ('00000000-0000-4000-8000-000000000903', '{"username":"_migration_check_new"}');
+  ('00000000-0000-4000-8000-000000000903', '{"username":"_migration_check_new"}'),
+  ('00000000-0000-4000-8000-000000000905', '{"username":"_migration_check_pending"}');
+insert into auth.users (id, raw_user_meta_data, email_confirmed_at) values
+  ('00000000-0000-4000-8000-000000000904', '{"username":"_migration_check_idle"}', now());
 
 do $$ begin
   assert not (select is_admin from pixel_war_private.members
@@ -100,6 +103,16 @@ do $$ begin
   perform public.pixel_war_snapshot();
   perform public.pixel_war_history();
   perform public.pixel_war_leaderboard();
+  assert (select count(*) from public.pixel_war_search_usernames('_MIGRATION_CHECK_I')
+    where username = '_migration_check_idle') = 1, 'Confirmed user with no placements was missing';
+  assert not exists (select 1 from public.pixel_war_search_usernames('_migration_check_pending')),
+    'Unconfirmed signup was returned';
+  assert (select count(*) from public.pixel_war_search_usernames('_migration_check_regular')) = 1,
+    'Search did not return one result for a user with several placements';
+  assert not exists (select 1 from public.pixel_war_search_usernames('_migration_check_regular', '_migration_check_regular')),
+    'Search repeated the previous page cursor';
+  assert not exists (select 1 from public.pixel_war_search_usernames('%')),
+    'Search treated a literal percent as a wildcard';
   begin
     perform public.pixel_war_place(0, 0, '#000000');
     raise exception 'Anonymous placement was allowed';
@@ -107,4 +120,4 @@ do $$ begin
 end $$;
 
 rollback;
-select 'PASS: permissions, validation, consecutive placements, admin rename, audit, and Realtime; test data rolled back.' as result;
+select 'PASS: permissions, validation, consecutive placements, admin rename, audit, username search, and Realtime; test data rolled back.' as result;
