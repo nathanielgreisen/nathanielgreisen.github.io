@@ -1,13 +1,13 @@
-import { PALETTE } from '../palette';
 import type { Color } from '../palette';
 import ColorPicker from './ColorPicker';
 
-export default function Palette({ color, onChange }: {
-  color: Color; onChange: (color: Color) => void;
+export default function Palette({ color, recentColors, onChange }: {
+  color: Color; recentColors: Color[]; onChange: (color: Color) => void;
 }) {
   return <>
-    <div role="group" aria-label="Preset colors" className="palette">
-      {PALETTE.map(value => <button type="button" key={value}
+    <h4 className="recent-colors-title">Recent colors</h4>
+    <div role="group" aria-label="Recent colors" className="palette">
+      {recentColors.map(value => <button type="button" key={value}
         aria-label={`Choose ${value}`} aria-pressed={value === color}
         onClick={() => onChange(value)} style={{ backgroundColor: value }} />)}
     </div>

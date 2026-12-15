@@ -19,6 +19,7 @@ These are the new, 15 features I added for the final:
 12. All signed-in users can place pixels back to back, including users who create accounts in the future.
 13. Placement History offers All for everyone’s placements and Mine for the signed-in user’s placements. Both views can load older entries.
 14. Users can search Placement History by username. Matching names appear alphabetically as they type, and selecting a name shows that user's placements.
+15. The Recent colors palette shows up to 16 distinct colors from the signed-in user's latest placements. Users can click a swatch to reuse its color.
 
 These are the original 15 features that I added for the midterm:
 1. Users can create their own accounts

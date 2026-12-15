@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { api, ApiError, errorMessage } from '../api';
 import { useAuth } from '../auth';
 import { useCanvas } from '../useCanvas';
-import { parseColor } from '../palette';
+import { parseColor, recentColorLimit } from '../palette';
 import type { Color } from '../palette';
 import type { CanvasInfo, Pixel } from '../types';
 import CanvasView from './CanvasView';
@@ -18,6 +18,7 @@ export default function Board() {
   const { canvasRef, status, ready, emptyPixels, accept, resync } = useCanvas();
   const [info, setInfo] = useState<CanvasInfo | null>(null);
   const [color, setColor] = useState<Color>('#FF4500');
+  const [recentColors, setRecentColors] = useState<Color[]>([]);
   const [tool, setTool] = useState<CanvasTool>('pen');
   const [historyPixel, setHistoryPixel] = useState<Pick<Pixel, 'x' | 'y'> | null>(null);
   const historyId = useId();
@@ -31,6 +32,32 @@ export default function Board() {
   const pickingColor = tool === 'eyedropper';
   const inspectingHistory = tool === 'history';
   const pixelSelectionDisabled = tool === 'zoom' || (tool === 'pen' ? disabled : !ready);
+
+  useEffect(() => {
+    const userId = session?.userId;
+    if (!userId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function loadRecentColors(userId: string) {
+      const colors = new Set<Color>();
+      let beforeVersion: number | undefined;
+      try {
+        while (!signal.aborted && colors.size < recentColorLimit) {
+          const { rows, hasMore } = await api.history(signal, { userId }, beforeVersion);
+          for (const row of rows) colors.add(row.color);
+          beforeVersion = rows.at(-1)?.version;
+          if (!hasMore || beforeVersion === undefined) break;
+        }
+      } catch {
+        // Retain any recent colors already loaded if a history request fails.
+      }
+      if (!signal.aborted) {
+        setRecentColors(current => [...new Set([...current, ...colors])].slice(0, recentColorLimit));
+      }
+    }
+    void loadRecentColors(userId);
+    return () => controller.abort();
+  }, [session?.userId]);
 
   useEffect(() => {
     let active = true;
@@ -53,6 +80,8 @@ export default function Board() {
     inFlight.current = true; setBusy(true); setMessage('Saving…');
     try {
       const result = await api.place({ x: px, y: py, color });
+      const placedColor = result.event.color;
+      setRecentColors(current => [placedColor, ...current.filter(value => value !== placedColor)].slice(0, recentColorLimit));
       accept(result.event);
       setMessage(result.realtime ? 'Pixel saved.' : 'Pixel saved; live delivery is recovering.');
     } catch (error: unknown) {
@@ -143,7 +172,7 @@ export default function Board() {
     <div className="board-layout">
       <section className="board-colors" aria-labelledby="colors-title">
         <h3 id="colors-title">Colors</h3>
-        <Palette color={color} onChange={selectColor} />
+        <Palette color={color} recentColors={recentColors} onChange={selectColor} />
       </section>
       <div className="board-canvas">
         <CanvasView canvasRef={canvasRef} width={info?.width ?? 100}
