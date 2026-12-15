@@ -506,6 +506,37 @@ th { color: var(--muted); }
 .history-heading p { color: var(--muted); font-size: 14px; }
 .history-more { margin-top: 12px; }
 
+.history-search { margin-top: 16px; }
+
+.history-search-controls {
+  display: flex;
+  gap: 6px;
+  align-items: start;
+  margin-top: 4px;
+}
+
+.history-search-controls > button { flex-shrink: 0; }
+.history-search-field { position: relative; flex: 0 1 20rem; min-width: 0; }
+.history-search-field input { width: 100%; }
+
+.history-search-results {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  max-height: 14rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--control);
+  border: 1px solid var(--control-border);
+}
+
+.history-search-results li { padding: 6px 10px; cursor: pointer; overflow-wrap: anywhere; }
+.history-search-results li:hover,
+.history-search-results li[aria-selected="true"] { background: #303030; }
+.history-search-status { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+
 @media (max-width: 780px) {
   .board-layout {
     display: flex;

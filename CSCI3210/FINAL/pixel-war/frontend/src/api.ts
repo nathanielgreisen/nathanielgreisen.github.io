@@ -34,6 +34,8 @@ async function currentSession(): Promise<Session | null> {
 const historyColumns = 'id,x,y,color,version,username,created_at';
 const historyPageSize = 50;
 
+export type HistoryFilter = { userId: string } | { username: string };
+
 function readHistoryPage(data: unknown) {
   const rows = readHistory(data);
   return { rows: rows.slice(0, historyPageSize), hasMore: rows.length > historyPageSize };
@@ -67,14 +69,34 @@ export const api = {
     p_x: pixel.x, p_y: pixel.y, p_color: pixel.color,
   })),
   leaderboard: async () => readLeaderboard(await rpc('pixel_war_leaderboard')),
-  history: async (signal: AbortSignal, userId?: string, beforeVersion?: number) => {
+  history: async (signal: AbortSignal, filter?: HistoryFilter, beforeVersion?: number) => {
     let query = supabase.from('pixel_war_placements').select(historyColumns).eq('canvas_id', 1);
-    if (userId) query = query.eq('user_id', userId);
+    if (filter) query = 'userId' in filter
+      ? query.eq('user_id', filter.userId) : query.eq('username', filter.username);
     if (beforeVersion !== undefined) query = query.lt('version', beforeVersion);
     const { data, error } = await query.order('version', { ascending: false })
       .limit(historyPageSize + 1).abortSignal(signal);
     if (error) throw new Error(error.message);
     return readHistoryPage(data);
+  },
+  searchHistoryUsernames: async (prefix: string, signal: AbortSignal) => {
+    if (!prefix || prefix.includes('*')) return [];
+    const pattern = `${prefix.replace(/[\\%_]/g, '\\$&')}%`;
+    const usernames = new Set<string>();
+    const pageSize = 250;
+    let after: string | undefined;
+    while (!signal.aborted) {
+      let query = supabase.from('pixel_war_placements').select('username')
+        .eq('canvas_id', 1).ilike('username', pattern);
+      if (after !== undefined) query = query.gt('username', after);
+      const { data, error } = await query.order('username').limit(pageSize).abortSignal(signal);
+      if (error) throw new Error(error.message);
+      if (data.length === 0) break;
+      for (const row of data) usernames.add(row.username);
+      // Skip repeated placements for the last username before fetching the next page.
+      after = data[data.length - 1].username;
+    }
+    return [...usernames];
   },
   pixelHistory: async (x: number, y: number, afterVersion: number, signal: AbortSignal) => {
     const { data, error } = await supabase.from('pixel_war_placements')

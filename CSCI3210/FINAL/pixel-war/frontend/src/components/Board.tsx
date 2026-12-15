@@ -175,6 +175,6 @@ export default function Board() {
         onChange={e => setTitle(e.target.value)} /></label>
       <button disabled={busy}>Rename canvas</button>
     </form>}
-    <History userId={session?.userId} />
+    <History userId={session?.userId} username={session?.username} />
   </section>;
 }
